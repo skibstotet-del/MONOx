@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MONO — Games Hub</title>
+<link rel="icon" href="favicon.png">
 <style>
 :root{--bg:#000;--fg:#fff;--ac:var(--fg);--mid:#888;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#fff;--fg:#000;--mid:#777;--line:#ccc}
@@ -71,6 +72,12 @@ body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bg);opacit
 #side .sbox{display:flex;align-items:center;border:1px solid var(--line);margin:0 4px 4px;padding:0 8px}
 #side .sbox:focus-within{border-color:var(--fg)}
 #side .sbox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;font-size:13px;padding:10px 6px}
+#mgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card.poster{padding:0;aspect-ratio:2/3;position:relative;overflow:hidden;display:block}
+.poster img,.poster svg{width:100%;height:100%;object-fit:cover;display:block;color:var(--fg)}
+.poster .pt{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px}
+.poster .pt h3{margin:0 0 2px;font-size:13px;letter-spacing:1px}
+.poster .pt p{margin:0;font-size:11px;color:var(--mid)}
 #side .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 #side .brand{margin:0 0 0 8px}
 #side{transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease;will-change:transform;backface-visibility:hidden}
@@ -98,6 +105,7 @@ main{contain:layout paint}
   <button class="nb" id="nh">Home</button>
   <button class="nb" id="ng">Games</button>
   <button class="nb" id="na">Apps</button>
+  <button class="nb" id="nm">Movies</button>
   <div class="sec">&nbsp;</div>
   <button class="nb" id="inv">Invert</button>
   <button class="nb" id="st">Settings</button>
@@ -127,6 +135,7 @@ main{contain:layout paint}
   </div>
   <div id="gp" style="display:none"><p class="tag" style="text-align:left">ALL GAMES</p><div class="grid" id="ggrid"></div></div>
   <div id="apps" style="display:none"><p class="tag" style="text-align:left">APPS</p><div class="grid" id="agrid"></div></div>
+  <div id="movies" style="display:none"><p class="tag" style="text-align:left">MOVIES</p><div class="grid" id="mgrid"></div></div>
   <div id="player">
     <div class="bar">
       <button id="back">← BACK</button>
@@ -139,27 +148,38 @@ main{contain:layout paint}
 </main>
 <script>
 const base='<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}#s{margin:8px;letter-spacing:2px}button{background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;cursor:pointer}</style>';
-const G={};
+const G={
+gamea:{n:'Game A',i:'🎮',d:'Example game linked by URL',u:'https://example.com/game-a/'},
+gameb:{n:'Game B',i:'🕹️',d:'Example game linked by URL',u:'https://example.com/game-b/'},
+gamec:{n:'Game C',i:'👾',d:'Example game linked by URL',u:'https://example.com/game-c/'},
+moviea:{n:'Movie A',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-a/',movie:1},
+movieb:{n:'Movie B',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-b/',movie:1},
+moviec:{n:'Movie C',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-c/',movie:1}
+};
 const $=id=>document.getElementById(id);let cur=null;
+const load=g=>{const f=$('frame');if(G[g].u){f.removeAttribute('srcdoc');f.src=G[g].u}else{f.removeAttribute('src');f.srcdoc=G[g].h}};
 $('grid').innerHTML=Object.keys(G).map(k=>`<div class="card" data-k="${k}"><div class="ic">${G[k].i}</div><h3>${G[k].n}</h3><p>${G[k].d}</p></div>`).join('');
-document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{cur=el.dataset.k;$('gt').textContent=G[cur].n;$('frame').srcdoc=G[cur].h;$('lib').style.display='none';$('player').style.display='block';$('frame').focus()});
+document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{cur=el.dataset.k;$('gt').textContent=G[cur].n;load(cur);$('lib').style.display='none';$('player').style.display='block';$('frame').focus()});
 $('chips').innerHTML=Object.keys(G).map(k=>`<button data-k="${k}">${G[k].n}</button>`).join('');
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>document.querySelector('.card[data-k="'+b.dataset.k+'"]').click());
 $('q').oninput=e=>{const v=e.target.value.toLowerCase();show('gp');document.querySelectorAll('#ggrid .card').forEach(c=>c.style.display=G[c.dataset.g].n.toLowerCase().includes(v)?'':'none')};
-const C={snake:'<polyline points="20,70 60,70 60,30 110,30 110,60 135,60" fill="none" stroke="currentColor" stroke-width="10"/><rect x="128" y="22" width="10" height="10" fill="currentColor"/>',g2048:'<rect x="30" y="20" width="45" height="28" fill="currentColor"/><rect x="85" y="20" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="30" y="54" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="85" y="54" width="45" height="28" fill="currentColor" opacity=".5"/>',memory:'<rect x="25" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="66" y="20" width="28" height="28" fill="currentColor"/><rect x="107" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="25" y="56" width="28" height="28" fill="currentColor"/><rect x="66" y="56" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="107" y="56" width="28" height="28" fill="currentColor"/>',breakout:'<rect x="20" y="14" width="28" height="10" fill="currentColor"/><rect x="52" y="14" width="28" height="10" fill="currentColor"/><rect x="84" y="14" width="28" height="10" fill="currentColor"/><rect x="116" y="14" width="24" height="10" fill="currentColor"/><rect x="36" y="28" width="28" height="10" fill="currentColor"/><rect x="68" y="28" width="28" height="10" fill="currentColor"/><circle cx="90" cy="68" r="5" fill="currentColor"/><rect x="60" y="88" width="46" height="6" fill="currentColor"/>',notes:'<line x1="30" y1="28" x2="130" y2="28" stroke="currentColor" stroke-width="4"/><line x1="30" y1="48" x2="130" y2="48" stroke="currentColor" stroke-width="4"/><line x1="30" y1="68" x2="100" y2="68" stroke="currentColor" stroke-width="4"/>',calc:'<rect x="45" y="12" width="70" height="20" fill="none" stroke="currentColor" stroke-width="3"/><rect x="45" y="42" width="20" height="14" fill="currentColor"/><rect x="70" y="42" width="20" height="14" fill="currentColor"/><rect x="95" y="42" width="20" height="14" fill="currentColor"/><rect x="45" y="62" width="20" height="14" fill="currentColor"/><rect x="70" y="62" width="20" height="14" fill="currentColor"/><rect x="95" y="62" width="20" height="14" fill="currentColor"/>',timer:'<circle cx="80" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="80" y2="28" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="96" y2="58" stroke="currentColor" stroke-width="4"/>',nightshift:'<rect x="30" y="22" width="34" height="56" fill="none" stroke="currentColor" stroke-width="3"/><rect x="96" y="22" width="34" height="56" fill="currentColor"/><circle cx="80" cy="34" r="8" fill="none" stroke="currentColor" stroke-width="3"/><line x1="80" y1="42" x2="80" y2="70" stroke="currentColor" stroke-width="3"/>'};
-const cover=k=>`<svg viewBox="0 0 160 100" style="width:100%;display:block;color:var(--fg);border-bottom:1px solid var(--line)">${C[k]}</svg>`;
+const FILM='<rect x="35" y="22" width="90" height="56" fill="none" stroke="currentColor" stroke-width="4"/><polygon points="70,38 70,62 94,50" fill="currentColor"/>';
+const C={moviea:FILM,movieb:FILM,moviec:FILM,snake:'<polyline points="20,70 60,70 60,30 110,30 110,60 135,60" fill="none" stroke="currentColor" stroke-width="10"/><rect x="128" y="22" width="10" height="10" fill="currentColor"/>',g2048:'<rect x="30" y="20" width="45" height="28" fill="currentColor"/><rect x="85" y="20" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="30" y="54" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="85" y="54" width="45" height="28" fill="currentColor" opacity=".5"/>',memory:'<rect x="25" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="66" y="20" width="28" height="28" fill="currentColor"/><rect x="107" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="25" y="56" width="28" height="28" fill="currentColor"/><rect x="66" y="56" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="107" y="56" width="28" height="28" fill="currentColor"/>',breakout:'<rect x="20" y="14" width="28" height="10" fill="currentColor"/><rect x="52" y="14" width="28" height="10" fill="currentColor"/><rect x="84" y="14" width="28" height="10" fill="currentColor"/><rect x="116" y="14" width="24" height="10" fill="currentColor"/><rect x="36" y="28" width="28" height="10" fill="currentColor"/><rect x="68" y="28" width="28" height="10" fill="currentColor"/><circle cx="90" cy="68" r="5" fill="currentColor"/><rect x="60" y="88" width="46" height="6" fill="currentColor"/>',notes:'<line x1="30" y1="28" x2="130" y2="28" stroke="currentColor" stroke-width="4"/><line x1="30" y1="48" x2="130" y2="48" stroke="currentColor" stroke-width="4"/><line x1="30" y1="68" x2="100" y2="68" stroke="currentColor" stroke-width="4"/>',calc:'<rect x="45" y="12" width="70" height="20" fill="none" stroke="currentColor" stroke-width="3"/><rect x="45" y="42" width="20" height="14" fill="currentColor"/><rect x="70" y="42" width="20" height="14" fill="currentColor"/><rect x="95" y="42" width="20" height="14" fill="currentColor"/><rect x="45" y="62" width="20" height="14" fill="currentColor"/><rect x="70" y="62" width="20" height="14" fill="currentColor"/><rect x="95" y="62" width="20" height="14" fill="currentColor"/>',timer:'<circle cx="80" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="80" y2="28" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="96" y2="58" stroke="currentColor" stroke-width="4"/>',nightshift:'<rect x="30" y="22" width="34" height="56" fill="none" stroke="currentColor" stroke-width="3"/><rect x="96" y="22" width="34" height="56" fill="currentColor"/><circle cx="80" cy="34" r="8" fill="none" stroke="currentColor" stroke-width="3"/><line x1="80" y1="42" x2="80" y2="70" stroke="currentColor" stroke-width="3"/>'};
+const cover=k=>`<svg viewBox="0 0 160 100" style="width:100%;display:block;color:var(--fg);border-bottom:1px solid var(--line)">${C[k]||'<rect x="45" y="30" width="70" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><line x1="62" y1="42" x2="62" y2="58" stroke="currentColor" stroke-width="4"/><line x1="54" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="4"/><circle cx="96" cy="46" r="4" fill="currentColor"/><circle cx="104" cy="56" r="4" fill="currentColor"/>'}</svg>`;
 let lastView='lib';
 const tpl=k=>`<div class="card" data-g="${k}" style="padding:0">${cover(k)}<div style="padding:14px"><h3 style="margin:0 0 4px">${G[k].n}</h3><p>${G[k].d}</p></div></div>`;
-$('ggrid').innerHTML=Object.keys(G).filter(k=>!G[k].app).map(tpl).join('');$('agrid').innerHTML=Object.keys(G).filter(k=>G[k].app).map(tpl).join('');
-if(!Object.keys(G).length){$('ggrid').innerHTML=$('agrid').innerHTML='<p class="tag" style="text-align:left">Nothing here yet.</p>'}
-document.querySelectorAll('.card[data-g]').forEach(el=>el.onclick=()=>{lastView=el.closest('#apps')?'apps':'gp';cur=el.dataset.g;$('gt').textContent=G[cur].n;$('frame').srcdoc=G[cur].h;$(lastView).style.display='none';$('player').style.display='block';$('frame').focus()});
-const show=v=>{['lib','gp','apps','player'].forEach(i=>$(i).style.display=i==v?'block':'none')};
+const mtpl=k=>`<div class="card poster" data-g="${k}">${G[k].p?`<img src="${G[k].p}" alt="">`:`<svg viewBox="0 0 200 300"><rect x="10" y="10" width="180" height="280" fill="none" stroke="currentColor" stroke-width="2"/><g transform="translate(0,60) scale(1.25)">${FILM}</g><text x="100" y="220" text-anchor="middle" font-size="16" letter-spacing="4" fill="currentColor">${G[k].n.toUpperCase()}</text></svg>`}<div class="pt"><h3>${G[k].n}</h3><p>${G[k].d}</p></div></div>`;
+$('ggrid').innerHTML=Object.keys(G).filter(k=>!G[k].app&&!G[k].movie).map(tpl).join('');$('agrid').innerHTML=Object.keys(G).filter(k=>G[k].app).map(tpl).join('');$('mgrid').innerHTML=Object.keys(G).filter(k=>G[k].movie).map(mtpl).join('');
+const none='<p class="tag" style="text-align:left">Nothing here yet.</p>';if(!$('ggrid').innerHTML.trim())$('ggrid').innerHTML=none;if(!$('agrid').innerHTML.trim())$('agrid').innerHTML=none;if(!$('mgrid').innerHTML.trim())$('mgrid').innerHTML=none;
+document.querySelectorAll('.card[data-g]').forEach(el=>el.onclick=()=>{lastView=el.closest('#apps')?'apps':el.closest('#movies')?'movies':'gp';cur=el.dataset.g;$('gt').textContent=G[cur].n;load(cur);$(lastView).style.display='none';$('player').style.display='block';$('frame').focus()});
+const show=v=>{['lib','gp','apps','movies','player'].forEach(i=>$(i).style.display=i==v?'block':'none')};
 $('nh').onclick=()=>{lastView='lib';$('frame').srcdoc='';show('lib')};
 $('ng').onclick=()=>{$('frame').srcdoc='';show('gp')};
 $('na').onclick=()=>{$('frame').srcdoc='';show('apps')};
+$('nm').onclick=()=>{$('frame').srcdoc='';show('movies')};
 $('back').onclick=()=>{$('frame').srcdoc='';show(lastView)};
 $('fs').onclick=()=>{const f=$('frame');(f.requestFullscreen||f.webkitRequestFullscreen).call(f);f.focus()};
-$('pop').onclick=()=>{const w=window.open('','_blank');if(w){w.document.write(G[cur].h);w.document.title=G[cur].n;w.document.close()}};
+$('pop').onclick=()=>{const w=window.open('','_blank');if(w){if(G[cur].u){w.location=G[cur].u}else{w.document.write(G[cur].h);w.document.title=G[cur].n;w.document.close()}}};
 $('inv').onclick=()=>{const r=document.documentElement,l=getComputedStyle(r).getPropertyValue('--bg').trim()=='#fff';r.setAttribute('data-theme',l?'dark':'light')};
 const cv=$('bg'),cc=cv.getContext('2d'),ring=$('ring'),dot=$('dot');let W,H,fg='#fff',mx=-200,my=-200,rx=-200,ry=-200,lx=0,ly=0,fr=0;const rip=[];
 const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
