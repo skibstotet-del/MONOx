@@ -96,8 +96,13 @@
     } else {
       // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
 
-      canvas.style.width = "960px";
-      canvas.style.height = "540px";
+      function fit() {
+  var s = Math.min(window.innerWidth / 16, (window.innerHeight - 40) / 9);
+  canvas.style.width  = 16 * s + "px";
+  canvas.style.height = 9 * s + "px";
+}
+window.addEventListener("resize", fit);
+fit();
     }
 
     canvas.style.background = "url('" + buildUrl + "/ARSONATE - WEBGL_DEMO - CURRENT_RELEASE.jpg') center / cover";
