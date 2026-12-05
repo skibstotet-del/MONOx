@@ -92,7 +92,7 @@ main{contain:layout paint}
 @media (prefers-reduced-motion:reduce){#side,header,main,#menu{transition:none}}
 @media (min-width:801px){body:not(.sc) header,body:not(.sc) main{margin-left:220px}}
 @media (max-width:800px){#side{width:240px}}
-@media (pointer:fine){#ring,#dot{display:block}body,button,input,select,label,.card{cursor:none}#player,#player *{cursor:auto}}
+@media (any-hover:hover){#ring,#dot{display:block}body.cm,body.cm button,body.cm input,body.cm select,body.cm label,body.cm .card{cursor:none}body.cm #player,body.cm #player *{cursor:auto}}{#ring,#dot{display:block}body,button,input,select,label,.card{cursor:none}#player,#player *{cursor:auto}}
 </style>
 </head>
 <body>
