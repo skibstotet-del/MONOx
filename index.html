@@ -992,6 +992,17 @@
       const G = {};
       (LISTBAD ? [] : LIST).forEach((g, i) => {
         G["g" + i] = Object.assign({ i: g.movie ? "\ud83c\udfac" : "\ud83c\udfae", d: g.n }, g);
+        // clean up the picture link so a pasted link can never break the page
+        const p = String(G["g" + i].p || "")
+          .replace(/[\u200b-\u200f\ufeff]/g, "")
+          .trim()
+          .replace(/^["'\u2018\u2019\u201c\u201d]+|["'\u2018\u2019\u201c\u201d]+$/g, "")
+          .replace(/ /g, "%20")
+          .replace(/"/g, "%22")
+          .replace(/</g, "%3C")
+          .replace(/>/g, "%3E")
+          .replace(/`/g, "%60");
+        G["g" + i].p = p;
       });
       const $ = (id) => document.getElementById(id);
       let cur = null;
@@ -1085,6 +1096,24 @@
         .filter((k) => G[k].movie)
         .map(mtpl)
         .join("");
+      // if a picture fails to load, fall back to the placeholder
+      document.addEventListener(
+        "error",
+        (e) => {
+          const img = e.target;
+          if (img && img.tagName === "IMG" && img.closest(".card")) {
+            const key = img.closest(".card").dataset.g;
+            if (key && G[key]) G[key].p = "";
+            img.outerHTML = img.closest(".poster")
+              ? '<svg viewBox="0 0 200 300"><rect x="10" y="10" width="180" height="280" fill="none" stroke="currentColor" stroke-width="2"/><g transform="translate(0,60) scale(1.25)">' + FILM + "</g></svg>"
+              : '<svg viewBox="0 0 160 100" style="width:100%;aspect-ratio:1/1;display:block;color:var(--fg);border-bottom:1px solid var(--line)">' + GAMEPAD + "</svg>";
+          }
+        },
+        true
+      );
+      document.addEventListener("dragstart", (e) => {
+        if (e.target && e.target.tagName === "IMG") e.preventDefault();
+      });
       const none = LISTBAD
         ? '<p class="tag" style="text-align:left;color:#ff6b6b">There is a typo in the game list at the top of the file, so no games loaded. Press F12 and open the Console tab to see which line.</p>'
         : '<p class="tag" style="text-align:left">Nothing here yet.</p>';
