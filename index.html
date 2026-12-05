@@ -66,7 +66,7 @@
       /* ===== GAME AND MOVIE CARDS ===== */
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(var(--cw, 180px), 1fr));
         gap: 12px;
       }
       .card {
@@ -433,7 +433,7 @@
       }
       /* ===== MOVIE POSTERS ===== */
       #mgrid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(var(--pw, 150px), 1fr));
       }
       .card.poster {
         padding: 0;
@@ -543,6 +543,37 @@
           cursor: auto;
         }
       }
+      /* ===== EXTRA LOOKS: fonts, corners, hover effects, overlays ===== */
+      body[data-font="mono"] { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      body[data-font="serif"] { font-family: Georgia, "Times New Roman", serif; }
+      body[data-font="round"] { font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+      .card { border-radius: var(--rad, 0px); overflow: hidden; }
+      button { border-radius: calc(var(--rad, 0px) / 2); }
+      #side .nb { border-radius: 0; }
+      iframe, #chat .box, #msgs { border-radius: var(--rad, 0px); }
+      body[data-hov="lift"] .card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
+      body[data-hov="glow"] .card:hover { box-shadow: 0 0 24px var(--ac), inset 0 0 0 1px var(--ac); }
+      body[data-hov="zoom"] .card:hover { transform: scale(1.05); }
+      body[data-hov="tilt"] .card { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.1s, border-color 0.15s; }
+      #tc { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9997; pointer-events: none; }
+      .ovl { position: fixed; inset: 0; pointer-events: none; z-index: 9990; display: none; }
+      body.o-scan #o_scan { display: block; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); }
+      body.o-vig #o_vig { display: block; background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.7) 100%); }
+      body.o-grain #o_grain { display: block; opacity: 0.14; animation: grain 0.6s steps(3) infinite; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+      @keyframes grain { 0% { background-position: 0 0; } 33% { background-position: -40px 30px; } 66% { background-position: 25px -50px; } 100% { background-position: 0 0; } }
+      body.o-grid #o_grid { display: block; opacity: 0.35; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px; }
+      /* ===== EXTRA CURSOR STYLES ===== */
+      body[data-cur="cross"] #ring { border: 0; border-radius: 0; background: linear-gradient(var(--ac), var(--ac)) center / 100% 1px no-repeat, linear-gradient(var(--ac), var(--ac)) center / 1px 100% no-repeat; }
+      body[data-cur="square"] #ring, body[data-cur="square"] #dot { border-radius: 0; }
+      body[data-cur="glow"] #ring { border: 0; background: var(--ac); filter: blur(9px); }
+      body[data-cur="emoji"] #ring { border: 0; background: none; font-size: 24px; line-height: 34px; text-align: center; }
+      body[data-cur="emoji"] #dot { display: none !important; }
+      /* ===== EXTRA CLICK EFFECTS ===== */
+      .cf { position: fixed; pointer-events: none; z-index: 9998; width: 7px; height: 11px; margin: -5px; animation: cf 1s ease-out forwards; }
+      @keyframes cf { to { transform: translate(var(--dx), calc(var(--dy) + 240px)) rotate(var(--rot)); opacity: 0; } }
+      .fs, .fe { position: fixed; pointer-events: none; z-index: 9998; margin: -9px; font-size: 18px; line-height: 1; color: var(--ac); animation: fs 0.9s ease-out forwards; }
+      @keyframes fs { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 0deg)); opacity: 0; } }
+      #sp .sg { font-size: 12px; letter-spacing: 3px; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
       /* ===== LOADING SCREEN AND FADE-IN ===== */
       #ld {
         position: fixed;
@@ -767,6 +798,11 @@
     <canvas id="bg"></canvas>
     <div id="ring"></div>
     <div id="dot"></div>
+    <canvas id="tc"></canvas>
+    <div class="ovl" id="o_scan"></div>
+    <div class="ovl" id="o_vig"></div>
+    <div class="ovl" id="o_grain"></div>
+    <div class="ovl" id="o_grid"></div>
     <header>
       <h1>MONO</h1>
     </header>
@@ -791,45 +827,121 @@
         <b>SETTINGS</b>
         <button id="sx">✕</button>
       </div>
-      <label>COLOR</label>
+
+      <div class="sg">LOOK</div>
+      <label>ACCENT COLOR</label>
       <div class="sws" id="sw"></div>
       <input type="color" id="s_cc" value="#ffffff" />
       <label>BACKGROUND COLOR</label>
       <div class="sws" id="bsw"></div>
       <input type="color" id="s_bc" value="#000000" />
       <button id="s_bcx">DEFAULT (BLACK)</button>
-      <label>PARTICLES</label>
+      <label>FONT</label>
+      <select id="s_font">
+        <option value="default">Clean (default)</option>
+        <option value="mono">Mono</option>
+        <option value="serif">Serif</option>
+        <option value="round">Rounded</option>
+      </select>
+      <label>CARD SIZE</label>
+      <input type="range" id="s_cw" min="120" max="300" />
+      <label>CORNER ROUNDNESS</label>
+      <input type="range" id="s_rad" min="0" max="28" />
+      <label>CARD HOVER EFFECT</label>
+      <select id="s_hov">
+        <option value="none">None</option>
+        <option value="lift">Lift</option>
+        <option value="glow">Glow</option>
+        <option value="zoom">Zoom</option>
+        <option value="tilt">3D tilt</option>
+      </select>
+      <label>BACKGROUND IMAGE</label>
+      <input type="file" id="s_bg" accept="image/*" />
+      <button id="s_bx">REMOVE BACKGROUND</button>
+      <label>BACKGROUND DIMMING</label>
+      <input type="range" id="s_dim" min="0" max="90" />
+
+      <div class="sg">BACKGROUND EFFECT</div>
+      <label>EFFECT</label>
       <select id="s_fx">
         <option value="rain">Rain</option>
         <option value="snow">Snow</option>
         <option value="stars">Twinkling stars</option>
+        <option value="fireflies">Fireflies</option>
+        <option value="bubbles">Bubbles</option>
+        <option value="embers">Embers</option>
+        <option value="matrix">Matrix code</option>
+        <option value="network">Network</option>
+        <option value="warp">Warp speed</option>
+        <option value="aurora">Aurora</option>
         <option value="none">Off</option>
       </select>
       <label>AMOUNT</label>
       <input type="range" id="s_d" min="0" max="100" />
       <label>SPEED</label>
       <input type="range" id="s_s" min="10" max="150" />
-      <label>CURSOR</label>
+      <label>SIZE</label>
+      <input type="range" id="s_sz" min="20" max="150" />
+      <label>
+        <input type="checkbox" id="s_rb" />
+        RAINBOW COLORS
+      </label>
+
+      <div class="sg">OVERLAYS</div>
+      <label><input type="checkbox" id="s_o_scan" /> SCANLINES</label>
+      <label><input type="checkbox" id="s_o_vig" /> VIGNETTE</label>
+      <label><input type="checkbox" id="s_o_grain" /> FILM GRAIN</label>
+      <label><input type="checkbox" id="s_o_grid" /> GRID</label>
+
+      <div class="sg">CURSOR</div>
+      <label>STYLE</label>
       <select id="s_c">
         <option value="ring">Ring + dot</option>
         <option value="ringonly">Ring only</option>
         <option value="dot">Dot only</option>
+        <option value="cross">Crosshair</option>
+        <option value="square">Square</option>
+        <option value="glow">Glow</option>
+        <option value="emoji">Emoji</option>
         <option value="system">System cursor</option>
       </select>
-      <label>
-        <input type="checkbox" id="s_t" />
-        CURSOR RIPPLES
-      </label>
-      <label>
-        <input type="checkbox" id="s_k" />
-        CLICK EFFECTS
-      </label>
-      <label>BACKGROUND IMAGE</label>
-      <input type="file" id="s_bg" accept="image/*" />
-      <button id="s_bx">REMOVE BACKGROUND</button>
-      <label>BACKGROUND DIMMING</label>
-      <input type="range" id="s_dim" min="0" max="90" />
-      <button id="s_r" style="margin-top: 16px">RESET ALL</button>
+      <label>SIZE</label>
+      <input type="range" id="s_cs" min="20" max="100" />
+      <label>TRAIL</label>
+      <select id="s_tr">
+        <option value="none">Off</option>
+        <option value="ripple">Ripples</option>
+        <option value="comet">Comet</option>
+        <option value="sparkle">Sparkles</option>
+        <option value="bubbles">Bubbles</option>
+        <option value="emoji">Emoji</option>
+      </select>
+      <label>CURSOR / TRAIL EMOJI</label>
+      <select id="s_ce">
+        <option value="✨">✨</option>
+        <option value="⭐">⭐</option>
+        <option value="❤️">❤️</option>
+        <option value="🔥">🔥</option>
+        <option value="💎">💎</option>
+        <option value="👾">👾</option>
+        <option value="🌸">🌸</option>
+        <option value="🍕">🍕</option>
+        <option value="😎">😎</option>
+        <option value="🎮">🎮</option>
+      </select>
+
+      <div class="sg">CLICK EFFECT</div>
+      <label>EFFECT</label>
+      <select id="s_ck">
+        <option value="none">Off</option>
+        <option value="burst">Burst</option>
+        <option value="ripple">Ripple</option>
+        <option value="confetti">Confetti</option>
+        <option value="stars">Stars</option>
+        <option value="emoji">Emoji</option>
+      </select>
+
+      <button id="s_r" style="margin-top: 22px">RESET ALL</button>
     </aside>
     <!-- ===== PAGES (home, games, apps, movies, chat, player) ===== -->
     <main>
@@ -1191,6 +1303,8 @@
       // ===== SETTINGS, CURSOR AND BACKGROUND EFFECTS =====
       const cv = $("bg"),
         cc = cv.getContext("2d"),
+        tcv = $("tc"),
+        tc = tcv.getContext("2d"),
         ring = $("ring"),
         dot = $("dot");
       let W,
@@ -1203,27 +1317,35 @@
         lx = 0,
         ly = 0,
         fr = 0;
-      const rip = [];
       const rs = () => {
-        W = cv.width = innerWidth;
-        H = cv.height = innerHeight;
+        W = cv.width = tcv.width = innerWidth;
+        H = cv.height = tcv.height = innerHeight;
       };
       rs();
       addEventListener("resize", rs);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ----- default settings (RESET ALL goes back to these) -----
       const D = {
-        bgc: "",
-        color: "",
-        fx: "rain",
-        dens: 45,
+        color: "", // accent color
+        bgc: "", // background color
+        font: "default",
+        cw: 180, // card size
+        rad: 0, // corner roundness
+        hov: "none", // card hover effect
+        bg: "", // background image
+        dim: 50, // background image dimming
+        fx: "rain", // background effect
+        dens: 45, // amount
         speed: 50,
-        cur: "ring",
-        trail: true,
-        theme: "",
-        click: true,
-        bg: "",
-        dim: 50,
-        note: "",
+        sz: 50, // effect size
+        rb: false, // rainbow colors
+        ov: { scan: false, vig: false, grain: false, grid: false },
+        cur: "ring", // cursor style
+        csz: 50, // cursor size
+        trail: "ripple", // cursor trail
+        cemo: "\u2728", // cursor / trail emoji
+        click: "burst", // click effect
       };
       let st = Object.assign(
         {},
@@ -1236,55 +1358,53 @@
           }
         })(),
       );
+      st.ov = Object.assign({}, D.ov, st.ov || {});
+      // older saved settings used true/false for these two
+      if (st.trail === true) st.trail = "ripple";
+      else if (st.trail === false) st.trail = "none";
+      if (st.click === true) st.click = "burst";
+      else if (st.click === false) st.click = "none";
       const sv = () => {
         try {
           localStorage.setItem("mono", JSON.stringify(st));
         } catch (e) {}
       };
-      const COLS = [
-        "",
-        "#ff3b30",
-        "#ff6b6b",
-        "#ff9500",
-        "#ffd60a",
-        "#d4e157",
-        "#34c759",
-        "#30d5c8",
-        "#5ac8fa",
-        "#0a84ff",
-        "#5e5ce6",
-        "#bf5af2",
-        "#ff2d95",
-        "#a2845e",
-        "#8e8e93",
-      ];
-      const BGS = [
-        "",
-        "#0b1020",
-        "#1a0b2e",
-        "#0f1f14",
-        "#2a0f0f",
-        "#1f1f1f",
-        "#4a4a4a",
-        "#ffffff",
-        "#f2e9dc",
-      ];
+
+      // ----- color helpers -----
+      const hsl = (h, a) => "hsla(" + (h % 360) + ",85%,65%," + (a == null ? 1 : a) + ")";
+      const hexRgb = (c) => {
+        c = String(c).trim();
+        let m = /^#([0-9a-f]{3})$/i.exec(c);
+        if (m) c = "#" + m[1].split("").map((x) => x + x).join("");
+        m = /^#([0-9a-f]{6})$/i.exec(c);
+        if (!m) return [255, 255, 255];
+        const n = parseInt(m[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const rgba = (c, a) => {
+        const v = hexRgb(c);
+        return "rgba(" + v[0] + "," + v[1] + "," + v[2] + "," + a + ")";
+      };
+
+      // ----- swatches -----
+      const COLS = ["", "#ff3b30", "#ff6b6b", "#ff9500", "#ffd60a", "#d4e157", "#34c759", "#30d5c8", "#5ac8fa", "#0a84ff", "#5e5ce6", "#bf5af2", "#ff2d95", "#a2845e", "#8e8e93"];
+      const BGS = ["", "#0b1020", "#1a0b2e", "#0f1f14", "#2a0f0f", "#1f1f1f", "#4a4a4a", "#ffffff", "#f2e9dc"];
       $("bsw").innerHTML = BGS.map(
         (c) => `<button class="bw" data-c="${c}" style="background:${c || "#000"}"></button>`,
       ).join("");
       $("sw").innerHTML = COLS.map(
         (c) => `<button class="sw" data-c="${c}" style="background:${c || "var(--fg)"}"></button>`,
       ).join("");
+
+      // ----- apply all settings to the page -----
+      const cs = () => st.csz / 50;
       function ap() {
-        const r = document.documentElement;
+        const r = document.documentElement,
+          b = document.body;
         const bc = st.bgc;
         if (/^#[0-9a-f]{6}$/i.test(bc)) {
           r.style.setProperty("--bg", bc);
-          const L =
-              (0.299 * parseInt(bc.substr(1, 2), 16) +
-                0.587 * parseInt(bc.substr(3, 2), 16) +
-                0.114 * parseInt(bc.substr(5, 2), 16)) /
-              255,
+          const L = (0.299 * parseInt(bc.substr(1, 2), 16) + 0.587 * parseInt(bc.substr(3, 2), 16) + 0.114 * parseInt(bc.substr(5, 2), 16)) / 255,
             lt = L > 0.6;
           r.style.setProperty("--fg", lt ? "#000" : "#fff");
           r.style.setProperty("--mid", lt ? "#555" : "#888");
@@ -1293,32 +1413,70 @@
         } else {
           ["--bg", "--fg", "--mid", "--line"].forEach((v) => r.style.removeProperty(v));
         }
-        document
-          .querySelectorAll(".bw")
-          .forEach((b) => b.classList.toggle("on", b.dataset.c == (st.bgc || "")));
+        document.querySelectorAll(".bw").forEach((x) => x.classList.toggle("on", x.dataset.c == (st.bgc || "")));
         st.color ? r.style.setProperty("--ac", st.color) : r.style.removeProperty("--ac");
+        document.querySelectorAll(".sw").forEach((x) => x.classList.toggle("on", x.dataset.c == st.color));
+        if (/^#/.test(st.color)) $("s_cc").value = st.color;
         r.removeAttribute("data-theme");
-        document.body.dataset.cur = st.cur;
-        $("s_fx").value = st.fx;
-        $("s_d").value = st.dens;
-        $("s_s").value = st.speed;
-        $("s_c").value = st.cur;
-        $("s_t").checked = st.trail;
-        $("s_k").checked = st.click;
-        $("s_dim").value = st.dim;
-        document.body.classList.toggle("hasbg", !!st.bg);
-        document.body.style.setProperty("--dim", st.dim / 100);
-        Object.assign(document.body.style, {
+        r.style.setProperty("--cw", st.cw + "px");
+        r.style.setProperty("--pw", Math.round(st.cw * 0.83) + "px");
+        r.style.setProperty("--rad", st.rad + "px");
+        b.dataset.cur = st.cur;
+        b.dataset.font = st.font;
+        b.dataset.hov = st.hov;
+        ring.textContent = st.cur === "emoji" ? st.cemo : "";
+        ["scan", "vig", "grain", "grid"].forEach((k) => {
+          b.classList.toggle("o-" + k, !!st.ov[k]);
+          $("s_o_" + k).checked = !!st.ov[k];
+        });
+        b.classList.toggle("hasbg", !!st.bg);
+        b.style.setProperty("--dim", st.dim / 100);
+        Object.assign(b.style, {
           backgroundImage: st.bg ? "url(" + st.bg + ")" : "",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundAttachment: "fixed",
         });
-        if (/^#/.test(st.color)) $("s_cc").value = st.color;
-        document
-          .querySelectorAll(".sw")
-          .forEach((b) => b.classList.toggle("on", b.dataset.c == st.color));
+        const vals = { s_font: st.font, s_cw: st.cw, s_rad: st.rad, s_hov: st.hov, s_dim: st.dim, s_fx: st.fx, s_d: st.dens, s_s: st.speed, s_sz: st.sz, s_c: st.cur, s_cs: st.csz, s_tr: st.trail, s_ce: st.cemo, s_ck: st.click };
+        for (const id in vals) $(id).value = vals[id];
+        $("s_rb").checked = !!st.rb;
       }
+
+      // ----- connect every settings control -----
+      const bind = (id, key, ev, num) => {
+        $(id)[ev] = (e) => {
+          st[key] = num ? +e.target.value : e.target.value;
+          sv();
+          ap();
+        };
+      };
+      bind("s_font", "font", "onchange");
+      bind("s_cw", "cw", "oninput", 1);
+      bind("s_rad", "rad", "oninput", 1);
+      bind("s_hov", "hov", "onchange");
+      bind("s_dim", "dim", "oninput", 1);
+      bind("s_fx", "fx", "onchange");
+      bind("s_d", "dens", "oninput", 1);
+      bind("s_s", "speed", "oninput", 1);
+      bind("s_sz", "sz", "oninput", 1);
+      bind("s_c", "cur", "onchange");
+      bind("s_cs", "csz", "oninput", 1);
+      bind("s_tr", "trail", "onchange");
+      bind("s_ce", "cemo", "onchange");
+      bind("s_ck", "click", "onchange");
+      bind("s_cc", "color", "oninput");
+      bind("s_bc", "bgc", "oninput");
+      $("s_rb").onchange = (e) => {
+        st.rb = e.target.checked;
+        sv();
+      };
+      ["scan", "vig", "grain", "grid"].forEach((k) => {
+        $("s_o_" + k).onchange = (e) => {
+          st.ov[k] = e.target.checked;
+          sv();
+          ap();
+        };
+      });
       document.querySelectorAll(".sw").forEach(
         (b) =>
           (b.onclick = () => {
@@ -1327,43 +1485,26 @@
             ap();
           }),
       );
-      $("s_fx").onchange = (e) => {
-        st.fx = e.target.value;
-        sv();
-      };
-      $("s_d").oninput = (e) => {
-        st.dens = +e.target.value;
-        sv();
-      };
-      $("s_s").oninput = (e) => {
-        st.speed = +e.target.value;
-        sv();
-      };
-      $("s_c").onchange = (e) => {
-        st.cur = e.target.value;
+      document.querySelectorAll(".bw").forEach(
+        (b) =>
+          (b.onclick = () => {
+            st.bgc = b.dataset.c;
+            sv();
+            ap();
+          }),
+      );
+      $("s_bcx").onclick = () => {
+        st.bgc = "";
         sv();
         ap();
       };
-      $("s_t").onchange = (e) => {
-        st.trail = e.target.checked;
+      $("s_bx").onclick = () => {
+        st.bg = "";
         sv();
+        ap();
       };
       $("s_r").onclick = () => {
-        st = Object.assign({}, D);
-        sv();
-        ap();
-      };
-      $("s_k").onchange = (e) => {
-        st.click = e.target.checked;
-        sv();
-      };
-      $("s_dim").oninput = (e) => {
-        st.dim = +e.target.value;
-        sv();
-        ap();
-      };
-      $("s_cc").oninput = (e) => {
-        st.color = e.target.value;
+        st = JSON.parse(JSON.stringify(D));
         sv();
         ap();
       };
@@ -1384,52 +1525,8 @@
         };
         im.src = URL.createObjectURL(f);
       };
-      document.querySelectorAll(".bw").forEach(
-        (b) =>
-          (b.onclick = () => {
-            st.bgc = b.dataset.c;
-            sv();
-            ap();
-          }),
-      );
-      $("s_bc").oninput = (e) => {
-        st.bgc = e.target.value;
-        sv();
-        ap();
-      };
-      $("s_bcx").onclick = () => {
-        st.bgc = "";
-        sv();
-        ap();
-      };
-      $("s_bx").onclick = () => {
-        st.bg = "";
-        sv();
-        ap();
-      };
-      document.addEventListener("click", (e) => {
-        if (!st.click) return;
-        const t = e.target.closest("button,.card");
-        if (!t) return;
-        const r = document.createElement("div");
-        r.className = "fx";
-        r.style.left = e.clientX + "px";
-        r.style.top = e.clientY + "px";
-        document.body.appendChild(r);
-        setTimeout(() => r.remove(), 650);
-        for (let i = 0; i < 10; i++) {
-          const p = document.createElement("div"),
-            a = (i / 10) * 6.28,
-            d = 30 + Math.random() * 30;
-          p.className = "fp";
-          p.style.left = e.clientX + "px";
-          p.style.top = e.clientY + "px";
-          p.style.setProperty("--dx", Math.cos(a) * d + "px");
-          p.style.setProperty("--dy", Math.sin(a) * d + "px");
-          document.body.appendChild(p);
-          setTimeout(() => p.remove(), 650);
-        }
-      });
+
+      // ----- sidebar open / close and settings panel -----
       if (innerWidth <= 800) document.body.classList.add("sc");
       $("sclose").onclick = () => document.body.classList.add("sc");
       $("menu").onclick = () => document.body.classList.remove("sc");
@@ -1440,26 +1537,164 @@
       );
       $("st").onclick = () => $("sp").classList.toggle("open");
       $("sx").onclick = () => $("sp").classList.remove("open");
-      const drops = Array.from({ length: 300 }, () => ({
-        x: Math.random() * innerWidth,
-        y: Math.random() * innerHeight,
-        l: 8 + Math.random() * 16,
-        v: 3 + Math.random() * 5,
-        p: Math.random() * 6,
-      }));
+
+      // ----- click effects -----
+      function clickFx(k, x, y) {
+        const add = (cls, css, txt, life) => {
+          const d = document.createElement("div");
+          d.className = cls;
+          if (txt) d.textContent = txt;
+          d.style.left = x + "px";
+          d.style.top = y + "px";
+          for (const key in css) d.style.setProperty(key, css[key]);
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), life || 1000);
+        };
+        if (k === "burst" || k === "ripple") add("fx", {}, "", 650);
+        if (k === "burst")
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * 6.28,
+              d = 30 + Math.random() * 30;
+            add("fp", { "--dx": Math.cos(a) * d + "px", "--dy": Math.sin(a) * d + "px" }, "", 650);
+          }
+        if (k === "confetti")
+          for (let i = 0; i < 28; i++)
+            add(
+              "cf",
+              {
+                "--dx": (Math.random() - 0.5) * 280 + "px",
+                "--dy": -40 - Math.random() * 190 + "px",
+                "--rot": Math.random() * 720 - 360 + "deg",
+                background: "hsl(" + Math.floor(Math.random() * 360) + ",85%,60%)",
+              },
+              "",
+              1050,
+            );
+        if (k === "stars" || k === "emoji")
+          for (let i = 0; i < (k === "stars" ? 10 : 8); i++) {
+            const a = (i / (k === "stars" ? 10 : 8)) * 6.28,
+              d = 40 + Math.random() * 40;
+            add(
+              k === "stars" ? "fs" : "fe",
+              { "--dx": Math.cos(a) * d + "px", "--dy": Math.sin(a) * d - (k === "emoji" ? 30 : 0) + "px", "--rot": Math.random() * 200 - 100 + "deg" },
+              k === "stars" ? "\u2726" : st.cemo,
+              950,
+            );
+          }
+      }
+      document.addEventListener("click", (e) => {
+        if (st.click === "none") return;
+        if (!e.target.closest("button,.card")) return;
+        clickFx(st.click, e.clientX, e.clientY);
+      });
+
+      // ----- 3D tilt for cards -----
+      document.addEventListener("mousemove", (e) => {
+        if (st.hov !== "tilt") return;
+        const c = e.target.closest && e.target.closest(".card");
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--rx", -((e.clientY - r.top) / r.height - 0.5) * 14 + "deg");
+        c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 14 + "deg");
+      });
+      document.addEventListener("mouseout", (e) => {
+        const c = e.target.closest && e.target.closest(".card");
+        if (c) {
+          c.style.removeProperty("--rx");
+          c.style.removeProperty("--ry");
+        }
+      });
+
+      // ----- cursor trail -----
+      const tr = [];
+      function spawnTrail() {
+        const t = st.trail;
+        if (t === "none") return;
+        const gap = { ripple: 28, comet: 5, sparkle: 9, bubbles: 14, emoji: 22 }[t] || 20;
+        if (Math.hypot(mx - lx, my - ly) < gap) return;
+        lx = mx;
+        ly = my;
+        const hue = (fr * 4) % 360;
+        if (t === "ripple") tr.push({ t, x: mx, y: my, r: 4, a: 0.6 });
+        else if (t === "comet") tr.push({ t, x: mx, y: my, r: 5, a: 0.8, h: hue });
+        else if (t === "sparkle")
+          for (let i = 0; i < 2; i++)
+            tr.push({ t, x: mx, y: my, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.8) * 2, r: 3 + Math.random() * 3, a: 1, h: hue + Math.random() * 60 });
+        else if (t === "bubbles") tr.push({ t, x: mx + (Math.random() - 0.5) * 10, y: my, vy: -0.6 - Math.random(), r: 3 + Math.random() * 7, a: 0.8, h: hue });
+        else if (t === "emoji") tr.push({ t, x: mx, y: my, vx: Math.random() - 0.5, vy: -0.8 - Math.random() * 0.6, a: 1, r: 0 });
+        if (tr.length > 180) tr.splice(0, tr.length - 180);
+      }
+      function drawTrail() {
+        tc.clearRect(0, 0, W, H);
+        for (let i = tr.length - 1; i >= 0; i--) {
+          const p = tr[i],
+            col = st.rb && p.h != null ? hsl(p.h) : fg;
+          if (p.t === "ripple") {
+            p.r += 0.9;
+            p.a -= 0.02;
+            tc.globalAlpha = Math.max(0, p.a);
+            tc.strokeStyle = fg;
+            tc.lineWidth = 1;
+            tc.beginPath();
+            tc.arc(p.x, p.y, p.r, 0, 7);
+            tc.stroke();
+          } else if (p.t === "comet") {
+            p.r *= 0.95;
+            p.a -= 0.025;
+            tc.globalAlpha = Math.max(0, p.a);
+            tc.fillStyle = col;
+            tc.beginPath();
+            tc.arc(p.x, p.y, p.r, 0, 7);
+            tc.fill();
+          } else if (p.t === "sparkle") {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.05;
+            p.a -= 0.025;
+            tc.globalAlpha = Math.max(0, p.a);
+            tc.strokeStyle = col;
+            tc.lineWidth = 1.5;
+            tc.beginPath();
+            tc.moveTo(p.x - p.r, p.y);
+            tc.lineTo(p.x + p.r, p.y);
+            tc.moveTo(p.x, p.y - p.r);
+            tc.lineTo(p.x, p.y + p.r);
+            tc.stroke();
+          } else if (p.t === "bubbles") {
+            p.y += p.vy;
+            p.x += Math.sin(p.y / 12) * 0.4;
+            p.r += 0.05;
+            p.a -= 0.012;
+            tc.globalAlpha = Math.max(0, p.a);
+            tc.strokeStyle = col;
+            tc.lineWidth = 1;
+            tc.beginPath();
+            tc.arc(p.x, p.y, p.r, 0, 7);
+            tc.stroke();
+          } else if (p.t === "emoji") {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.a -= 0.016;
+            tc.globalAlpha = Math.max(0, p.a);
+            tc.font = "18px serif";
+            tc.textAlign = "center";
+            tc.fillText(st.cemo, p.x, p.y);
+          }
+          if (p.a <= 0) tr.splice(i, 1);
+        }
+        tc.globalAlpha = 1;
+      }
+
+      // ----- mouse -----
       ap();
       addEventListener("mousemove", (e) => {
         document.body.classList.add("cm");
         mx = e.clientX;
         my = e.clientY;
         ring.style.opacity = dot.style.opacity = 1;
-        dot.style.transform = "translate(" + mx + "px," + my + "px)";
-        if (st.trail && Math.hypot(mx - lx, my - ly) > 28) {
-          rip.push({ x: mx, y: my, r: 4, a: 0.6 });
-          lx = mx;
-          ly = my;
-        }
-        ring.classList.toggle("big", !!e.target.closest("button,input,.card"));
+        dot.style.transform = "translate(" + mx + "px," + my + "px) scale(" + cs() + ")";
+        spawnTrail();
+        ring.classList.toggle("big", !!e.target.closest("button,input,select,.card"));
       });
       $("frame").addEventListener("mouseenter", () => {
         ring.style.opacity = dot.style.opacity = 0;
@@ -1467,18 +1702,28 @@
       document.documentElement.addEventListener("mouseleave", () => {
         ring.style.opacity = dot.style.opacity = 0;
       });
-      // ===== ANIMATION LOOP =====
-      (function tick() {
-        fr++;
-        if (fr % 20 == 1)
-          fg = getComputedStyle(document.documentElement).getPropertyValue("--ac").trim();
-        cc.clearRect(0, 0, W, H);
-        cc.strokeStyle = fg;
-        cc.fillStyle = fg;
-        cc.lineWidth = 1;
-        const N = st.fx == "none" ? 0 : Math.min(Math.round(st.dens * 3), reduce ? 30 : 300),
-          sp = st.speed / 50;
+
+      // ===== BACKGROUND EFFECTS =====
+      const drops = Array.from({ length: 300 }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        l: 8 + Math.random() * 16,
+        v: 3 + Math.random() * 5,
+        p: Math.random() * 6,
+        h: Math.random() * 360,
+        a: Math.random() * 6.283,
+        r: 4 + Math.random() * 14,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: (Math.random() - 0.5) * 0.8,
+        wr: Math.random() * 500,
+        wa: Math.random() * 6.283,
+      }));
+
+      function drawParticles(fx, N, sp, sz) {
         drops.slice(0, N).forEach((d) => {
+          const col = st.rb ? hsl(d.h + fr * 0.6) : fx === "embers" ? st.color || "#ff8a3d" : fg;
+          cc.strokeStyle = col;
+          cc.fillStyle = col;
           const dx = d.x - mx,
             dy = d.y - my,
             r = Math.hypot(dx, dy);
@@ -1486,49 +1731,224 @@
             d.x += (dx / r) * 3;
             d.y += (dy / r) * 1.5;
           }
-          if (st.fx == "rain") {
+          if (fx === "rain") {
+            cc.lineWidth = Math.max(0.5, sz);
             cc.globalAlpha = 0.12 + d.v / 30;
             cc.beginPath();
             cc.moveTo(d.x, d.y);
-            cc.lineTo(d.x - d.l * 0.15, d.y - d.l);
+            cc.lineTo(d.x - d.l * 0.15 * sz, d.y - d.l * sz);
             cc.stroke();
             d.y += d.v * sp;
             d.x += d.v * 0.15 * sp;
-          } else if (st.fx == "snow") {
+          } else if (fx === "snow") {
             cc.globalAlpha = 0.3 + d.v / 20;
             cc.beginPath();
-            cc.arc(d.x, d.y, 1 + d.v / 4, 0, 7);
+            cc.arc(d.x, d.y, (1 + d.v / 4) * sz, 0, 7);
             cc.fill();
             d.y += d.v * 0.3 * sp;
             d.x += Math.sin(fr / 40 + d.p) * 0.6 * sp;
-          } else {
+          } else if (fx === "stars") {
             d.p += 0.03 * sp;
             cc.globalAlpha = 0.2 + 0.6 * Math.abs(Math.sin(d.p));
-            cc.fillRect(d.x, d.y, 2, 2);
+            cc.fillRect(d.x, d.y, 2 * sz, 2 * sz);
+          } else if (fx === "fireflies") {
+            d.a += (Math.random() - 0.5) * 0.25;
+            d.x += Math.cos(d.a) * 0.7 * sp;
+            d.y += Math.sin(d.a) * 0.7 * sp;
+            d.p += 0.04 * sp;
+            const g = 0.25 + 0.75 * Math.abs(Math.sin(d.p));
+            cc.globalAlpha = 0.12 * g;
+            cc.beginPath();
+            cc.arc(d.x, d.y, 9 * sz, 0, 7);
+            cc.fill();
+            cc.globalAlpha = 0.9 * g;
+            cc.beginPath();
+            cc.arc(d.x, d.y, 2 * sz, 0, 7);
+            cc.fill();
+          } else if (fx === "bubbles") {
+            const rr = d.r * sz;
+            cc.lineWidth = 1;
+            cc.globalAlpha = 0.35;
+            cc.beginPath();
+            cc.arc(d.x, d.y, rr, 0, 7);
+            cc.stroke();
+            cc.globalAlpha = 0.25;
+            cc.beginPath();
+            cc.arc(d.x - rr * 0.35, d.y - rr * 0.35, Math.max(1, rr * 0.18), 0, 7);
+            cc.fill();
+            d.y -= d.v * 0.4 * sp;
+            d.x += Math.sin(fr / 50 + d.p) * 0.5 * sp;
+            if (d.y < -40) {
+              d.y = H + 40;
+              d.x = Math.random() * W;
+            }
+          } else if (fx === "embers") {
+            d.p += 0.1;
+            const life = Math.max(0, Math.min(1, d.y / H));
+            cc.globalAlpha = (0.2 + 0.7 * life) * (0.6 + 0.4 * Math.abs(Math.sin(d.p)));
+            cc.fillRect(d.x, d.y, 2.5 * sz, 2.5 * sz);
+            d.y -= d.v * 0.5 * sp;
+            d.x += Math.sin(fr / 30 + d.p) * 0.8 * sp;
+            if (d.y < -10) {
+              d.y = H + 10;
+              d.x = Math.random() * W;
+            }
           }
-          if (d.y > H + 20) {
+          if ((fx === "rain" || fx === "snow") && d.y > H + 20) {
             d.y = -d.l;
             d.x = Math.random() * W;
           }
           if (d.x > W) d.x = 0;
           if (d.x < 0) d.x = W;
-        });
-        for (let i = rip.length - 1; i >= 0; i--) {
-          const p = rip[i];
-          p.r += 0.9;
-          p.a -= 0.02;
-          if (p.a <= 0) {
-            rip.splice(i, 1);
-            continue;
+          if (fx === "fireflies") {
+            if (d.y > H) d.y = 0;
+            if (d.y < 0) d.y = H;
           }
-          cc.globalAlpha = p.a;
+        });
+      }
+
+      function drawNetwork(N, sp, sz) {
+        const n = Math.min(N, 110),
+          pts = drops.slice(0, n);
+        pts.forEach((d) => {
+          d.x += d.vx * sp;
+          d.y += d.vy * sp;
+          if (d.x < 0 || d.x > W) d.vx *= -1;
+          if (d.y < 0 || d.y > H) d.vy *= -1;
+          d.x = Math.max(0, Math.min(W, d.x));
+          d.y = Math.max(0, Math.min(H, d.y));
+        });
+        cc.lineWidth = 1;
+        for (let i = 0; i < n; i++) {
+          const a = pts[i],
+            col = st.rb ? hsl(a.h + fr * 0.6) : fg;
+          cc.strokeStyle = col;
+          for (let j = i + 1; j < n; j++) {
+            const b = pts[j],
+              dx = a.x - b.x,
+              dy = a.y - b.y,
+              dd = dx * dx + dy * dy;
+            if (dd < 16900) {
+              cc.globalAlpha = (1 - Math.sqrt(dd) / 130) * 0.4;
+              cc.beginPath();
+              cc.moveTo(a.x, a.y);
+              cc.lineTo(b.x, b.y);
+              cc.stroke();
+            }
+          }
+          const md = Math.hypot(a.x - mx, a.y - my);
+          if (md < 170) {
+            cc.globalAlpha = (1 - md / 170) * 0.6;
+            cc.beginPath();
+            cc.moveTo(a.x, a.y);
+            cc.lineTo(mx, my);
+            cc.stroke();
+          }
+          cc.globalAlpha = 0.8;
+          cc.fillStyle = col;
           cc.beginPath();
-          cc.arc(p.x, p.y, p.r, 0, 7);
-          cc.stroke();
+          cc.arc(a.x, a.y, 1.8 * sz, 0, 7);
+          cc.fill();
         }
+      }
+
+      function drawWarp(N, sp, sz) {
+        const cx = W / 2,
+          cy = H / 2,
+          maxr = Math.hypot(cx, cy);
+        drops.slice(0, N).forEach((d) => {
+          const prev = d.wr;
+          d.wr += (d.wr * 0.035 + 0.6) * sp * (d.v / 5);
+          if (d.wr > maxr) {
+            d.wr = Math.random() * 20;
+            d.wa = Math.random() * 6.283;
+            return;
+          }
+          const c = Math.cos(d.wa),
+            s = Math.sin(d.wa);
+          cc.strokeStyle = st.rb ? hsl(d.h + fr * 0.6) : fg;
+          cc.globalAlpha = Math.min(1, d.wr / 220);
+          cc.lineWidth = Math.max(0.6, sz * (0.6 + (d.wr / maxr) * 1.6));
+          cc.beginPath();
+          cc.moveTo(cx + c * prev, cy + s * prev);
+          cc.lineTo(cx + c * d.wr, cy + s * d.wr);
+          cc.stroke();
+        });
+      }
+
+      const CH = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ+=*<>\u30a2\u30a4\u30a6\u30a8\u30aa\u30ab\u30ad\u30af\u30b1\u30b3";
+      const mh = [];
+      function drawMatrix(N, sp, sz) {
+        const fs = Math.max(8, Math.round(16 * sz)),
+          cols = Math.ceil(W / fs),
+          step = Math.max(1, Math.round(300 / Math.max(N, 40))),
+          len = 16,
+          base = st.rb ? null : st.color || "#00ff66";
+        cc.font = fs + "px monospace";
+        for (let i = 0; i < cols; i += step) {
+          if (mh[i] == null) mh[i] = Math.random() * -30;
+          mh[i] += sp * (0.12 + ((i * 7) % 11) / 60);
+          const head = mh[i];
+          for (let j = 0; j < len; j++) {
+            const row = Math.floor(head) - j;
+            if (row < 0 || row * fs > H + fs) continue;
+            const ch = CH[(((i * 131 + row * 71 + (j === 0 ? fr >> 2 : 0)) % CH.length) + CH.length) % CH.length];
+            cc.globalAlpha = Math.max(0, 1 - j / len) * (j === 0 ? 1 : 0.8);
+            cc.fillStyle = j === 0 ? fg : base || hsl(i * 9 + fr);
+            cc.fillText(ch, i * fs, row * fs);
+          }
+          if ((head - len) * fs > H) mh[i] = Math.random() * -20;
+        }
+      }
+
+      function drawAurora(N, sp) {
+        const bands = 3 + Math.min(2, Math.floor(N / 110));
+        for (let b = 0; b < bands; b++) {
+          const base = H * (0.18 + b * 0.14),
+            th = H * 0.28,
+            hue = st.rb ? (fr * 0.4 + b * 70) % 360 : 130 + b * 55,
+            c = (a) => (st.rb || !st.color ? hsl(hue, a) : rgba(st.color, a)),
+            g = cc.createLinearGradient(0, base - 90, 0, base + th + 90);
+          g.addColorStop(0, c(0));
+          g.addColorStop(0.5, c(0.35));
+          g.addColorStop(1, c(0));
+          const yy = (x) => base + Math.sin(x * 0.004 + fr * 0.008 * sp + b * 1.7) * 60 + Math.sin(x * 0.011 + fr * 0.012 * sp + b) * 28;
+          cc.globalAlpha = 1;
+          cc.fillStyle = g;
+          cc.beginPath();
+          cc.moveTo(0, yy(0));
+          for (let x = 16; x <= W + 16; x += 16) cc.lineTo(x, yy(x));
+          for (let x = W + 16; x >= 0; x -= 16) cc.lineTo(x, yy(x) + th);
+          cc.closePath();
+          cc.fill();
+        }
+      }
+
+      // ===== ANIMATION LOOP =====
+      (function tick() {
+        fr++;
+        if (fr % 20 == 1) fg = getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() || "#fff";
+        cc.clearRect(0, 0, W, H);
+        cc.globalAlpha = 1;
+        cc.lineWidth = 1;
+        cc.strokeStyle = fg;
+        cc.fillStyle = fg;
+        const fx = st.fx,
+          N = fx == "none" ? 0 : Math.min(Math.round(st.dens * 3), reduce ? 30 : 300),
+          sp = st.speed / 50,
+          sz = st.sz / 50;
+        if (N) {
+          if (fx === "matrix") drawMatrix(N, sp, sz);
+          else if (fx === "aurora") drawAurora(N, sp);
+          else if (fx === "network") drawNetwork(N, sp, sz);
+          else if (fx === "warp") drawWarp(N, sp, sz);
+          else drawParticles(fx, N, sp, sz);
+        }
+        cc.globalAlpha = 1;
+        drawTrail();
         rx += (mx - rx) * 0.2;
         ry += (my - ry) * 0.2;
-        ring.style.transform = "translate(" + rx + "px," + ry + "px)";
+        ring.style.transform = "translate(" + rx + "px," + ry + "px) scale(" + cs() + ")";
         requestAnimationFrame(tick);
       })();
     </script>
