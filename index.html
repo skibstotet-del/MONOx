@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Classroom</title>
-<link rel="icon" href="https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw">
+<title>MONO — Games Hub</title>
+<link rel="icon" href="favicon.png">
 <style>
 :root{--bg:#000;--fg:#fff;--ac:var(--fg);--mid:#888;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#fff;--fg:#000;--mid:#777;--line:#ccc}
@@ -148,29 +148,31 @@ main{contain:layout paint}
 </main>
 <script>
 const base='<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}#s{margin:8px;letter-spacing:2px}button{background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;cursor:pointer}</style>';
-const G={
-gamea:{n:'Basket Bros',i:'🎮',d:'Basket Bros',u:'/games/basketbros.html',p:'https://playbasketballbros.com/games/basketball-stars-unblocked/180x180.webp'},
-gameb:{n:'Arsonate',i:'🕹️',d:'Arsonate',u:'/games/arsonate.html'},p:'https://img.itch.zone/aW1nLzIyMTYyNDc4LmdpZg==/originalm/%2FmWjd%2B.gif'},
-gamec:{n:'Burrito Bison',i:'👾',d:'Burrito Bison',u:'/games/burritobison.html'},p:'https://cdn4.wouterplanet.com/covers/minigames/burrito-bison-1.jpg'},
-gamed:{n:'Bitlife',i:'🎮',d:'Bitlife',u:'/games/bitlife.html'},p:'https://play-lh.googleusercontent.com/OVgQx7M6lk9VcFZKIY_80siUOESLsu5gtwAKrjIruM097U-at161KrQ6Svxw3uPhY4EfKTGNrlpsd12k4TV6HA'},
-gamee:{n:'Big Tower Tiny Square',i:'🕹️',d:'Big Tower Tiny Square',u:'/games/bigtowertinysquare.html'},p:'https://www.coolmathgames.com/sites/default/files/BigTowerTinySquare2_OG-logo.jpg'},
-gameg:{n:'Cookie Clicker',i:'👾',d:'Cookie Clicker',u:'/games/cookieclicker.html'},p:'https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts'},
-gameh:{n:'Fnaf',i:'👾',d:'Five Nights At Freddys',u:'/games/fnaf.html'},p:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK-x1OwU0nFsgHNVkJHEPMecqdpox1TrCBFOaj5FfZE3dV_OiMhYmFO8aG&s=10'},
-gamei:{n:'Fnaf 2',i:'👾',d:'Five Nights At Freddys 2',u:'/games/fnaf2.html'},p:''},
-gamej:{n:'Fnaf 3',i:'👾',d:'Five Nights At Freddys 3',u:'/games/fnaf3.html'},p:''},
-gamek:{n:'Fnaf 4',i:'👾',d:'Five Nights At Freddys 4',u:'/games/fnaf4.html'},p:''},
-gamel:{n:'Funny Shooters',i:'👾',d:'Funny Shooters 2',u:'/games/funnyshooters.html'},p:''},
-gamem:{n:'Geometry Dash',i:'👾',d:'Geometry Dash',u:'/games/geometrydash.html'},p:''},
-gamen:{n:'Granny',i:'👾',d:'Granny',u:'/games/granny.html'},p:''},
-gameo:{n:'Granny Chapter 2',i:'👾',d:'Granny 2',u:'/games/granny2.html'},p:''},
-gamep:{n:'Granny Chapter 3',i:'👾',d:'Granny 3',u:'/games/granny3.html'},p:''},
-gameq:{n:'Gunspin',i:'👾',d:'Gunspin',u:'/games/gunspin.html'},p:''},
-gamer:{n:'Infinite Craft',i:'👾',d:'Infinite Craft',u:'/games/infinitecraft.html'},p:''},
-moviea:{n:'Movie A',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-a/',movie:1},p:''},
-movieb:{n:'Movie B',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-b/',movie:1},p:''},
-moviec:{n:'Movie C',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-c/',movie:1}p:''},
-};
-
+// ADD NEW GAMES AND MOVIES HERE - one line each, no ids needed.
+// n = name, u = page address, p = image (optional), d = description (optional), movie:1 = show in Movies tab
+const LIST=[
+{n:'Basket Bros',u:'/games/basketbros.html',p:'https://playbasketballbros.com/games/basketball-stars-unblocked/180x180.webp'},
+{n:'Arsonate',u:'/games/arsonate.html',p:'https://img.itch.zone/aW1nLzIyMTYyNDc4LmdpZg==/originalm/%2FmWjd%2B.gif'},
+{n:'Burrito Bison',u:'/games/burritobison.html',p:'https://cdn4.wouterplanet.com/covers/minigames/burrito-bison-1.jpg'},
+{n:'Bitlife',u:'/games/bitlife.html',p:'https://play-lh.googleusercontent.com/OVgQx7M6lk9VcFZKIY_80siUOESLsu5gtwAKrjIruM097U-at161KrQ6Svxw3uPhY4EfKTGNrlpsd12k4TV6HA'},
+{n:'Big Tower Tiny Square',u:'/games/bigtowertinysquare.html',p:'https://www.coolmathgames.com/sites/default/files/BigTowerTinySquare2_OG-logo.jpg'},
+{n:'Cookie Clicker',u:'/games/cookieclicker.html',p:'https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts'},
+{n:'Fnaf',d:'Five Nights At Freddys',u:'/games/fnaf.html',p:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK-x1OwU0nFsgHNVkJHEPMecqdpox1TrCBFOaj5FfZE3dV_OiMhYmFO8aG&s=10'},
+{n:'Fnaf 2',d:'Five Nights At Freddys 2',u:'/games/fnaf2.html'},
+{n:'Fnaf 3',d:'Five Nights At Freddys 3',u:'/games/fnaf3.html'},
+{n:'Fnaf 4',d:'Five Nights At Freddys 4',u:'/games/fnaf4.html'},
+{n:'Funny Shooters',d:'Funny Shooters 2',u:'/games/funnyshooters.html'},
+{n:'Geometry Dash',u:'/games/geometrydash.html'},
+{n:'Granny',u:'/games/granny.html'},
+{n:'Granny Chapter 2',d:'Granny 2',u:'/games/granny2.html'},
+{n:'Granny Chapter 3',d:'Granny 3',u:'/games/granny3.html'},
+{n:'Gunspin',u:'/games/gunspin.html'},
+{n:'Infinite Craft',u:'/games/infinitecraft.html'},
+{n:'Movie A',d:'Example movie',u:'https://example.com/movie-a/',movie:1},
+{n:'Movie B',d:'Example movie',u:'https://example.com/movie-b/',movie:1},
+{n:'Movie C',d:'Example movie',u:'https://example.com/movie-c/',movie:1}
+];
+const G={};LIST.forEach((g,i)=>{G['g'+i]=Object.assign({i:g.movie?'\ud83c\udfac':'\ud83c\udfae',d:g.n},g)});
 const $=id=>document.getElementById(id);let cur=null;
 const load=g=>{const f=$('frame');if(G[g].u){f.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms');f.removeAttribute('srcdoc');f.src=G[g].u}else{f.setAttribute('sandbox','allow-scripts allow-pointer-lock');f.removeAttribute('src');f.srcdoc=G[g].h}};
 $('grid').innerHTML=Object.keys(G).map(k=>`<div class="card" data-k="${k}"><div class="ic">${G[k].i}</div><h3>${G[k].n}</h3><p>${G[k].d}</p></div>`).join('');
