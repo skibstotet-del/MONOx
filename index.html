@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Classroom</title>
-<link rel="icon" href="https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw">
+<title>MONO — Games Hub</title>
+<link rel="icon" href="favicon.png">
 <style>
 :root{--bg:#000;--fg:#fff;--ac:var(--fg);--mid:#888;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -208,26 +208,26 @@ const base='<meta name="viewport" content="width=device-width,initial-scale=1"><
 // ADD NEW GAMES AND MOVIES HERE - one line each, no ids needed.
 // n = name, u = page address, p = image (optional), d = description (optional), movie:1 = show in Movies tab
 const LIST=[
-  {n:'Basket Bros',u:'/games/basketbros.html',p:'https://playbasketballbros.com'},
-  {n:'Arsonate',u:'/games/arsonate.html',p:'https://itch.zone'},
-  {n:'Burrito Bison',u:'/games/burritobison.html',p:'https://wouterplanet.com'},
-  {n:'Bitlife',u:'/games/bitlife.html',p:'https://googleusercontent.com'},
-  {n:'Big Tower Tiny Square',u:'/games/bigtowertinysquare.html',p:'https://coolmathgames.com'},
-  {n:'Cookie Clicker',u:'/games/cookieclicker.html',p:'https://googleusercontent.com'},
-  {n:'Fnaf',d:'Five Nights At Freddys',u:'/games/fnaf.html',p:'https://gstatic.com'},
-  {n:'Fnaf 2',d:'Five Nights At Freddys 2',u:'/games/fnaf2.html',p:'https://gstatic.com'},
-  {n:'Fnaf 3',d:'Five Nights At Freddys 3',u:'/games/fnaf3.html',p:'https://gstatic.com'},
-  {n:'Fnaf 4',d:'Five Nights At Freddys 4',u:'/games/fnaf4.html',p:'https://gstatic.com'},
-  {n:'Funny Shooters',d:'Funny Shooters 2',u:'/games/funnyshooters.html',p:'https://gamepix.com'},
-  {n:'Geometry Dash',u:'/games/geometrydash.html',p:'https://media-amazon.com'},
-  {n:'Granny',u:'/games/granny.html',p:'https://googleusercontent.com'},
-  {n:'Granny Chapter 2',d:'Granny 2',u:'/games/granny2.html',p:'https://googleusercontent.com'},
-  {n:'Granny Chapter 3',d:'Granny 3',u:'/games/granny3.html',p:'https://googleusercontent.com'},
-  {n:'Gunspin',u:'/games/gunspin.html',p:'https://web-games.io'},
-  {n:'Infinite Craft',u:'/games/infinitecraft.html',p:'https://ignimgs.com'},
-  {n:'Movie A',d:'Example movie',u:'https://example.com'},
-  {n:'Movie B',d:'Example movie',u:'https://example.com'},
-  {n:'Movie C',d:'Example movie',u:'https://example.com'}
+{n:'Basket Bros',u:'/games/basketbros.html',p:'https://playbasketballbros.com/games/basketball-stars-unblocked/180x180.webp'},
+{n:'Arsonate',u:'/games/arsonate.html',p:'https://img.itch.zone/aW1nLzIyMTYyNDc4LmdpZg==/originalm/%2FmWjd%2B.gif'},
+{n:'Burrito Bison',u:'/games/burritobison.html',p:'https://cdn4.wouterplanet.com/covers/minigames/burrito-bison-1.jpg'},
+{n:'Bitlife',u:'/games/bitlife.html',p:'https://play-lh.googleusercontent.com/OVgQx7M6lk9VcFZKIY_80siUOESLsu5gtwAKrjIruM097U-at161KrQ6Svxw3uPhY4EfKTGNrlpsd12k4TV6HA'},
+{n:'Big Tower Tiny Square',u:'/games/bigtowertinysquare.html',p:'https://www.coolmathgames.com/sites/default/files/BigTowerTinySquare2_OG-logo.jpg'},
+{n:'Cookie Clicker',u:'/games/cookieclicker.html',p:'https://play-lh.googleusercontent.com/UuIl7UOtKmAjXGHX7qX_XvEIfE9K85u92a0f0Bf7hxKMpRmLFV6EdOEA_0MrMpToPpzLGaGP9p4neHwhFqts'},
+{n:'Fnaf',d:'Five Nights At Freddys',u:'/games/fnaf.html',p:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK-x1OwU0nFsgHNVkJHEPMecqdpox1TrCBFOaj5FfZE3dV_OiMhYmFO8aG&s=10'},
+{n:'Fnaf 2',d:'Five Nights At Freddys 2',u:'/games/fnaf2.html'},
+{n:'Fnaf 3',d:'Five Nights At Freddys 3',u:'/games/fnaf3.html'},
+{n:'Fnaf 4',d:'Five Nights At Freddys 4',u:'/games/fnaf4.html'},
+{n:'Funny Shooters',d:'Funny Shooters 2',u:'/games/funnyshooters.html'},
+{n:'Geometry Dash',u:'/games/geometrydash.html'},
+{n:'Granny',u:'/games/granny.html'},
+{n:'Granny Chapter 2',d:'Granny 2',u:'/games/granny2.html'},
+{n:'Granny Chapter 3',d:'Granny 3',u:'/games/granny3.html'},
+{n:'Gunspin',u:'/games/gunspin.html'},
+{n:'Infinite Craft',u:'/games/infinitecraft.html'},
+{n:'Movie A',d:'Example movie',u:'https://example.com/movie-a/',movie:1},
+{n:'Movie B',d:'Example movie',u:'https://example.com/movie-b/',movie:1},
+{n:'Movie C',d:'Example movie',u:'https://example.com/movie-c/',movie:1}
 ];
 const G={};LIST.forEach((g,i)=>{G['g'+i]=Object.assign({i:g.movie?'\ud83c\udfac':'\ud83c\udfae',d:g.n},g)});
 const $=id=>document.getElementById(id);let cur=null;
