@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Classroom</title>
-<link rel="icon" href="https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw">
+<title>MONO — Games Hub</title>
+<link rel="icon" href="favicon.png">
 <style>
 :root{--bg:#000;--fg:#fff;--ac:var(--fg);--mid:#888;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#fff;--fg:#000;--mid:#777;--line:#ccc}
@@ -92,7 +92,7 @@ main{contain:layout paint}
 @media (prefers-reduced-motion:reduce){#side,header,main,#menu{transition:none}}
 @media (min-width:801px){body:not(.sc) header,body:not(.sc) main{margin-left:220px}}
 @media (max-width:800px){#side{width:240px}}
-@media (any-hover:hover){#ring,#dot{display:block}body.cm,body.cm button,body.cm input,body.cm select,body.cm label,body.cm .card{cursor:none}body.cm #player,body.cm #player *{cursor:auto}}{#ring,#dot{display:block}body,button,input,select,label,.card{cursor:none}#player,#player *{cursor:auto}}
+@media (any-hover:hover){#ring,#dot{display:block}body.cm,body.cm button,body.cm input,body.cm select,body.cm label,body.cm .card{cursor:none}body.cm #player,body.cm #player *{cursor:auto}}
 </style>
 </head>
 <body>
@@ -160,7 +160,7 @@ gamei:{n:'Fnaf 2',i:'👾',d:'Five Nights At Freddys 2',u:'/games/fnaf2.html'},
 gamej:{n:'Fnaf 3',i:'👾',d:'Five Nights At Freddys 3',u:'/games/fnaf3.html'},
 gamek:{n:'Fnaf 4',i:'👾',d:'Five Nights At Freddys 4',u:'/games/fnaf4.html'},
 gamel:{n:'Funny Shooters',i:'👾',d:'Funny Shooters 2',u:'/games/funnyshooters.html'},
-gamem:{n:'Geometry Dash',i:'👾',d:'Geometry Dash',u:'/games/geometrydash.html.html'},
+gamem:{n:'Geometry Dash',i:'👾',d:'Geometry Dash',u:'/games/geometrydash.html'},
 gamen:{n:'Granny',i:'👾',d:'Granny',u:'/games/granny.html'},
 gameo:{n:'Granny Chapter 2',i:'👾',d:'Granny 2',u:'/games/granny2.html'},
 gamep:{n:'Granny Chapter 3',i:'👾',d:'Granny 3',u:'/games/granny3.html'},
@@ -170,8 +170,9 @@ moviea:{n:'Movie A',i:'🎬',d:'Example movie linked by URL',u:'https://example.
 movieb:{n:'Movie B',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-b/',movie:1},
 moviec:{n:'Movie C',i:'🎬',d:'Example movie linked by URL',u:'https://example.com/movie-c/',movie:1}
 };
+
 const $=id=>document.getElementById(id);let cur=null;
-const load=g=>{const f=$('frame');if(G[g].u){f.removeAttribute('srcdoc');f.src=G[g].u}else{f.removeAttribute('src');f.srcdoc=G[g].h}};
+const load=g=>{const f=$('frame');if(G[g].u){f.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms');f.removeAttribute('srcdoc');f.src=G[g].u}else{f.setAttribute('sandbox','allow-scripts allow-pointer-lock');f.removeAttribute('src');f.srcdoc=G[g].h}};
 $('grid').innerHTML=Object.keys(G).map(k=>`<div class="card" data-k="${k}"><div class="ic">${G[k].i}</div><h3>${G[k].n}</h3><p>${G[k].d}</p></div>`).join('');
 document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{cur=el.dataset.k;$('gt').textContent=G[cur].n;load(cur);$('lib').style.display='none';$('player').style.display='block';$('frame').focus()});
 $('chips').innerHTML=Object.keys(G).map(k=>`<button data-k="${k}">${G[k].n}</button>`).join('');
@@ -179,7 +180,7 @@ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>document.que
 $('q').oninput=e=>{const v=e.target.value.toLowerCase();show('gp');document.querySelectorAll('#ggrid .card').forEach(c=>c.style.display=G[c.dataset.g].n.toLowerCase().includes(v)?'':'none')};
 const FILM='<rect x="35" y="22" width="90" height="56" fill="none" stroke="currentColor" stroke-width="4"/><polygon points="70,38 70,62 94,50" fill="currentColor"/>';
 const C={moviea:FILM,movieb:FILM,moviec:FILM,snake:'<polyline points="20,70 60,70 60,30 110,30 110,60 135,60" fill="none" stroke="currentColor" stroke-width="10"/><rect x="128" y="22" width="10" height="10" fill="currentColor"/>',g2048:'<rect x="30" y="20" width="45" height="28" fill="currentColor"/><rect x="85" y="20" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="30" y="54" width="45" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="85" y="54" width="45" height="28" fill="currentColor" opacity=".5"/>',memory:'<rect x="25" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="66" y="20" width="28" height="28" fill="currentColor"/><rect x="107" y="20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="25" y="56" width="28" height="28" fill="currentColor"/><rect x="66" y="56" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="107" y="56" width="28" height="28" fill="currentColor"/>',breakout:'<rect x="20" y="14" width="28" height="10" fill="currentColor"/><rect x="52" y="14" width="28" height="10" fill="currentColor"/><rect x="84" y="14" width="28" height="10" fill="currentColor"/><rect x="116" y="14" width="24" height="10" fill="currentColor"/><rect x="36" y="28" width="28" height="10" fill="currentColor"/><rect x="68" y="28" width="28" height="10" fill="currentColor"/><circle cx="90" cy="68" r="5" fill="currentColor"/><rect x="60" y="88" width="46" height="6" fill="currentColor"/>',notes:'<line x1="30" y1="28" x2="130" y2="28" stroke="currentColor" stroke-width="4"/><line x1="30" y1="48" x2="130" y2="48" stroke="currentColor" stroke-width="4"/><line x1="30" y1="68" x2="100" y2="68" stroke="currentColor" stroke-width="4"/>',calc:'<rect x="45" y="12" width="70" height="20" fill="none" stroke="currentColor" stroke-width="3"/><rect x="45" y="42" width="20" height="14" fill="currentColor"/><rect x="70" y="42" width="20" height="14" fill="currentColor"/><rect x="95" y="42" width="20" height="14" fill="currentColor"/><rect x="45" y="62" width="20" height="14" fill="currentColor"/><rect x="70" y="62" width="20" height="14" fill="currentColor"/><rect x="95" y="62" width="20" height="14" fill="currentColor"/>',timer:'<circle cx="80" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="80" y2="28" stroke="currentColor" stroke-width="4"/><line x1="80" y1="50" x2="96" y2="58" stroke="currentColor" stroke-width="4"/>',nightshift:'<rect x="30" y="22" width="34" height="56" fill="none" stroke="currentColor" stroke-width="3"/><rect x="96" y="22" width="34" height="56" fill="currentColor"/><circle cx="80" cy="34" r="8" fill="none" stroke="currentColor" stroke-width="3"/><line x1="80" y1="42" x2="80" y2="70" stroke="currentColor" stroke-width="3"/>'};
-const cover=k=>G[k].p?`<img src="${G[k].p}" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-bottom:1px solid var(--line)">`:`<svg viewBox="0 0 160 100" style="width:100%;aspect-ratio:1/1;display:block;color:var(--fg);border-bottom:1px solid var(--line)">${C[k]||'<rect x="45" y="30" width="70" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><line x1="62" y1="42" x2="62" y2="58" stroke="currentColor" stroke-width="4"/><line x1="54" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="4"/><circle cx="96" cy="46" r="4" fill="currentColor"/><circle cx="104" cy="56" r="4" fill="currentColor"/>'}</svg>`;G[k].p?`<img src="${G[k].p}" alt="" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-bottom:1px solid var(--line)">`:`<svg viewBox="0 0 160 100" style="width:100%;display:block;color:var(--fg);border-bottom:1px solid var(--line)">${C[k]||'<rect x="45" y="30" width="70" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><line x1="62" y1="42" x2="62" y2="58" stroke="currentColor" stroke-width="4"/><line x1="54" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="4"/><circle cx="96" cy="46" r="4" fill="currentColor"/><circle cx="104" cy="56" r="4" fill="currentColor"/>'}</svg>`;
+const cover=k=>G[k].p?`<img src="${G[k].p}" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-bottom:1px solid var(--line)">`:`<svg viewBox="0 0 160 100" style="width:100%;aspect-ratio:1/1;display:block;color:var(--fg);border-bottom:1px solid var(--line)">${C[k]||'<rect x="45" y="30" width="70" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><line x1="62" y1="42" x2="62" y2="58" stroke="currentColor" stroke-width="4"/><line x1="54" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="4"/><circle cx="96" cy="46" r="4" fill="currentColor"/><circle cx="104" cy="56" r="4" fill="currentColor"/>'}</svg>`;
 let lastView='lib';
 const tpl=k=>`<div class="card" data-g="${k}" style="padding:0">${cover(k)}<div style="padding:14px"><h3 style="margin:0 0 4px">${G[k].n}</h3><p>${G[k].d}</p></div></div>`;
 const mtpl=k=>`<div class="card poster" data-g="${k}">${G[k].p?`<img src="${G[k].p}" alt="">`:`<svg viewBox="0 0 200 300"><rect x="10" y="10" width="180" height="280" fill="none" stroke="currentColor" stroke-width="2"/><g transform="translate(0,60) scale(1.25)">${FILM}</g><text x="100" y="220" text-anchor="middle" font-size="16" letter-spacing="4" fill="currentColor">${G[k].n.toUpperCase()}</text></svg>`}<div class="pt"><h3>${G[k].n}</h3><p>${G[k].d}</p></div></div>`;
@@ -223,8 +224,9 @@ $('st').onclick=()=>$('sp').classList.toggle('open');$('sx').onclick=()=>$('sp')
 $('inv').addEventListener('click',()=>{st.theme=document.documentElement.getAttribute('data-theme')||'';sv()});
 const drops=Array.from({length:300},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,l:8+Math.random()*16,v:3+Math.random()*5,p:Math.random()*6}));
 ap();
-addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;ring.style.opacity=dot.style.opacity=1;dot.style.transform='translate('+mx+'px,'+my+'px)';if(st.trail&&Math.hypot(mx-lx,my-ly)>28){rip.push({x:mx,y:my,r:4,a:.6});lx=mx;ly=my}ring.classList.toggle('big',!!e.target.closest('button,input,.card'))});
+addEventListener('mousemove',e=>{document.body.classList.add('cm');mx=e.clientX;my=e.clientY;ring.style.opacity=dot.style.opacity=1;dot.style.transform='translate('+mx+'px,'+my+'px)';if(st.trail&&Math.hypot(mx-lx,my-ly)>28){rip.push({x:mx,y:my,r:4,a:.6});lx=mx;ly=my}ring.classList.toggle('big',!!e.target.closest('button,input,.card'))});
 $('frame').addEventListener('mouseenter',()=>{ring.style.opacity=dot.style.opacity=0});
+document.documentElement.addEventListener('mouseleave',()=>{ring.style.opacity=dot.style.opacity=0});
 (function tick(){fr++;if(fr%20==1)fg=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();
 cc.clearRect(0,0,W,H);cc.strokeStyle=fg;cc.fillStyle=fg;cc.lineWidth=1;
 const N=st.fx=='none'?0:Math.min(Math.round(st.dens*3),reduce?30:300),sp=st.speed/50;
