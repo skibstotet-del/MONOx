@@ -1185,7 +1185,7 @@
         
 
         // ---------------- MOVIES (tall poster, add movie: 1) ----------------
-        { n: 'Movie A', d: 'Example movie', u: 'https://drive.google.com/file/d/1B_eiKUt7N5OxyUN9c37LG0pxcErP4yJ6/view', p: '', movie: 1 },
+        { n: 'Movie A', d: 'Example movie', u: 'https://example.com/movie-a/', p: '', movie: 1 },
         { n: 'Movie B', d: 'Example movie', u: 'https://example.com/movie-b/', p: '', movie: 1 },
         { n: 'Movie C', d: 'Example movie', u: 'https://example.com/movie-c/', p: '', movie: 1 }
       ];
@@ -1435,14 +1435,14 @@
 
       // ----- default settings (RESET ALL goes back to these) -----
       const D = {
-        mask: "mono",
+        mask: "classroom",
         maskTitle: "",
         maskIcon: "",
         color: "", // accent color
         bgc: "", // background color
         font: "default",
         cw: 180, // card size
-        rad: 0, // corner roundness
+        rad: 12, // rounded game and movie cards by default
         hov: "tilt", // card hover effect
         bg: "", // background image
         dim: 50, // background image dimming
@@ -1473,9 +1473,8 @@
         })(),
       );
       st.ov = Object.assign({}, D.ov, st.ov || {});
-      // Start each page load with the requested defaults, while keeping other saved preferences.
-      st.hov = "tilt";
-      st.fx = "network";
+      st.mask = "classroom";
+      // Returning visitors keep their saved hover and background preferences.
       // older saved settings used true/false for these two
       if (st.trail === true) st.trail = "ripple";
       else if (st.trail === false) st.trail = "none";
@@ -1502,6 +1501,20 @@
         } catch (e) {}
       };
 
+      // Migrate existing browsers once so rounded cards become the default there too.
+      try {
+        const stored = JSON.parse(localStorage.getItem("mono") || "{}");
+        if (stored.prefsVersion !== 2) {
+          st.rad = 12;
+          st.prefsVersion = 2;
+        }
+      } catch (e) {}
+      // Save settings as they change and when the visitor leaves or backgrounds the tab.
+      addEventListener("pagehide", sv);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") sv();
+      });
+      sv();
       // ----- color helpers -----
       const hsl = (h, a) => "hsla(" + (h % 360) + ",85%,65%," + (a == null ? 1 : a) + ")";
       const hexRgb = (c) => {
@@ -1532,7 +1545,7 @@
       const cs = () => st.csz / 50;
       const tabPresets = {
         mono: { title: "MONO — Games Hub", icon: "favicon.png" },
-        classroom: { title: "Google Classroom", icon: "https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64" },
+        classroom: { title: "Google Classroom", icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMBXn0ABrpJ9CZPfR4LX4379f3tMWTUCttii_IUo1UhQ&s=10" },
         docs: { title: "Google Docs", icon: "https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" },
         gmail: { title: "Gmail", icon: "https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" },
         youtube: { title: "YouTube", icon: "https://www.google.com/s2/favicons?domain=youtube.com&sz=64" },
@@ -1548,6 +1561,7 @@
         $("site-badge-name").textContent = badgeName;
         $("site-badge-icon").src = tabIcon.href;
         $("site-badge-icon").onerror = () => { $("site-badge-icon").src = "favicon.png"; };
+        $("s_mask").value = st.mask;
         $("s_mask_title").value = st.maskTitle || "";
         $("s_mask_icon").value = st.maskIcon || "";
         $("s_mask_title").disabled = !custom;
