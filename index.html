@@ -764,9 +764,34 @@
         margin: 10px 0 0;
         min-height: 18px;
       }
+      #site-badge {
+        position: fixed;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 8000;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        max-width: min(230px, calc(100vw - 24px));
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        box-shadow: 0 4px 18px rgba(0,0,0,.35);
+        pointer-events: none;
+      }
+      #site-badge img { width: 22px; height: 22px; object-fit: contain; }
+      #site-badge .site-copy { min-width: 0; }
+      #site-badge small { display: block; color: var(--mid); font-size: 9px; letter-spacing: 1.5px; }
+      #site-badge strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
     </style>
   </head>
   <body>
+    <div id="site-badge" aria-live="polite" aria-label="Current tab appearance">
+      <img id="site-badge-icon" src="favicon.png" alt="" />
+      <div class="site-copy"><small>CURRENT TAB</small><strong id="site-badge-name">MONO</strong></div>
+    </div>
     <!-- ===== LOADING SCREEN ===== -->
     <div id="ld">
       <div class="ldl">MONO</div>
@@ -860,6 +885,22 @@
       <button id="s_bx">REMOVE BACKGROUND</button>
       <label>BACKGROUND DIMMING</label>
       <input type="range" id="s_dim" min="0" max="90" />
+
+      <div class="sg">TAB APPEARANCE</div>
+      <label for="s_mask">PRESET</label>
+      <select id="s_mask">
+        <option value="mono">MONO (default)</option>
+        <option value="classroom">Google Classroom</option>
+        <option value="docs">Google Docs</option>
+        <option value="gmail">Gmail</option>
+        <option value="youtube">YouTube</option>
+        <option value="canvas">Canvas</option>
+        <option value="custom">Custom</option>
+      </select>
+      <label for="s_mask_title">CUSTOM TAB TITLE</label>
+      <input id="s_mask_title" type="text" maxlength="60" placeholder="Example: Study notes" />
+      <label for="s_mask_icon">CUSTOM FAVICON URL (optional)</label>
+      <input id="s_mask_icon" type="url" placeholder="https://example.com/favicon.ico" />
 
       <div class="sg">BACKGROUND EFFECT</div>
       <label>EFFECT</label>
@@ -1342,6 +1383,9 @@
 
       // ----- default settings (RESET ALL goes back to these) -----
       const D = {
+        mask: "mono",
+        maskTitle: "",
+        maskIcon: "",
         color: "", // accent color
         bgc: "", // background color
         font: "default",
@@ -1413,7 +1457,31 @@
 
       // ----- apply all settings to the page -----
       const cs = () => st.csz / 50;
+      const tabPresets = {
+        mono: { title: "MONO — Games Hub", icon: "favicon.png" },
+        classroom: { title: "Google Classroom", icon: "https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64" },
+        docs: { title: "Google Docs", icon: "https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" },
+        gmail: { title: "Gmail", icon: "https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" },
+        youtube: { title: "YouTube", icon: "https://www.google.com/s2/favicons?domain=youtube.com&sz=64" },
+        canvas: { title: "Canvas", icon: "https://www.google.com/s2/favicons?domain=instructure.com&sz=64" },
+      };
+      const tabIcon = document.querySelector('link[rel~="icon"]');
+      function applyTabAppearance() {
+        const preset = tabPresets[st.mask] || tabPresets.mono;
+        const custom = st.mask === "custom";
+        document.title = custom ? (st.maskTitle.trim() || "MONO — Games Hub") : preset.title;
+        tabIcon.href = custom ? (st.maskIcon.trim() || "favicon.png") : preset.icon;
+        const badgeName = custom ? (st.maskTitle.trim() || "MONO — Games Hub") : preset.title;
+        $("site-badge-name").textContent = badgeName;
+        $("site-badge-icon").src = tabIcon.href;
+        $("site-badge-icon").onerror = () => { $("site-badge-icon").src = "favicon.png"; };
+        $("s_mask_title").value = st.maskTitle || "";
+        $("s_mask_icon").value = st.maskIcon || "";
+        $("s_mask_title").disabled = !custom;
+        $("s_mask_icon").disabled = !custom;
+      }
       function ap() {
+        applyTabAppearance();
         const r = document.documentElement,
           b = document.body;
         const bc = st.bgc;
@@ -1456,6 +1524,33 @@
         for (const id in vals) $(id).value = vals[id];
         $("s_rb").checked = !!st.rb;
       }
+
+      $("s_mask").onchange = (e) => {
+        st.mask = e.target.value;
+        sv();
+        ap();
+      };
+      $("s_mask_title").oninput = (e) => {
+        st.mask = "custom";
+        st.maskTitle = e.target.value.slice(0, 60);
+        $("s_mask").value = "custom";
+        sv();
+        ap();
+      };
+      $("s_mask_icon").onchange = (e) => {
+        const value = e.target.value.trim();
+        if (value && !/^https:\/\//i.test(value)) {
+          e.target.setCustomValidity("Use an https:// favicon URL.");
+          e.target.reportValidity();
+          return;
+        }
+        e.target.setCustomValidity("");
+        st.mask = "custom";
+        st.maskIcon = value;
+        $("s_mask").value = "custom";
+        sv();
+        ap();
+      };
 
       // ----- connect every settings control -----
       const bind = (id, key, ev, num) => {
