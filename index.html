@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>MONO — Games Hub</title>
-    <link rel="icon" href="favicon.png" />
+    <title>Classroom</title>
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMBXn0ABrpJ9CZPfR4LX4379f3tMWTUCttii_IUo1UhQ&s=10" />
     <style>
       /* ===== COLORS AND BASE ===== */
       :root {
@@ -543,6 +543,11 @@
           cursor: auto;
         }
       }
+      /* Layout controls */
+      .grid { gap: var(--grid-gap, 12px); }
+      body[data-cardborder="subtle"] .card { border-color: color-mix(in srgb, var(--line) 55%, transparent); }
+      body[data-cardborder="bold"] .card { border-width: 2px; }
+      body[data-cardborder="none"] .card { border-color: transparent; }
       /* ===== EXTRA LOOKS: fonts, corners, hover effects, overlays ===== */
       body[data-font="mono"] { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
       body[data-font="serif"] { font-family: Georgia, "Times New Roman", serif; }
@@ -867,6 +872,16 @@
         <option value="mono">Mono</option>
         <option value="serif">Serif</option>
         <option value="round">Rounded</option>
+      </select>
+      <div class="sg">LAYOUT</div>
+      <label for="s_gap">SPACE BETWEEN CARDS</label>
+      <input type="range" id="s_gap" min="4" max="28" />
+      <label for="s_border">CARD BORDER</label>
+      <select id="s_border">
+        <option value="normal">Normal</option>
+        <option value="subtle">Subtle</option>
+        <option value="bold">Bold</option>
+        <option value="none">Hidden</option>
       </select>
       <label>CARD SIZE</label>
       <input type="range" id="s_cw" min="120" max="300" />
@@ -1391,10 +1406,12 @@
         font: "default",
         cw: 180, // card size
         rad: 0, // corner roundness
-        hov: "none", // card hover effect
+        hov: "tilt", // card hover effect
         bg: "", // background image
         dim: 50, // background image dimming
-        fx: "rain", // background effect
+        fx: "network", // background effect
+        gap: 12,
+        border: "normal",
         dens: 45, // amount
         speed: 50,
         sz: 50, // effect size
@@ -1418,6 +1435,9 @@
         })(),
       );
       st.ov = Object.assign({}, D.ov, st.ov || {});
+      // Start each page load with the requested defaults, while keeping other saved preferences.
+      st.hov = "tilt";
+      st.fx = "network";
       // older saved settings used true/false for these two
       if (st.trail === true) st.trail = "ripple";
       else if (st.trail === false) st.trail = "none";
@@ -1502,6 +1522,8 @@
         if (/^#/.test(st.color)) $("s_cc").value = st.color;
         r.removeAttribute("data-theme");
         r.style.setProperty("--cw", st.cw + "px");
+        r.style.setProperty("--grid-gap", st.gap + "px");
+        b.dataset.cardborder = st.border;
         r.style.setProperty("--pw", Math.round(st.cw * 0.83) + "px");
         r.style.setProperty("--rad", st.rad + "px");
         b.dataset.cur = st.cur;
@@ -1520,7 +1542,7 @@
           backgroundPosition: "center",
           backgroundAttachment: "fixed",
         });
-        const vals = { s_font: st.font, s_cw: st.cw, s_rad: st.rad, s_hov: st.hov, s_dim: st.dim, s_fx: st.fx, s_d: st.dens, s_s: st.speed, s_sz: st.sz, s_c: st.cur, s_cs: st.csz, s_tr: st.trail, s_ce: st.cemo, s_ck: st.click };
+        const vals = { s_font: st.font, s_cw: st.cw, s_gap: st.gap, s_border: st.border, s_rad: st.rad, s_hov: st.hov, s_dim: st.dim, s_fx: st.fx, s_d: st.dens, s_s: st.speed, s_sz: st.sz, s_c: st.cur, s_cs: st.csz, s_tr: st.trail, s_ce: st.cemo, s_ck: st.click };
         for (const id in vals) $(id).value = vals[id];
         $("s_rb").checked = !!st.rb;
       }
@@ -1562,6 +1584,8 @@
       };
       bind("s_font", "font", "onchange");
       bind("s_cw", "cw", "oninput", 1);
+      bind("s_gap", "gap", "oninput", 1);
+      bind("s_border", "border", "onchange");
       bind("s_rad", "rad", "oninput", 1);
       bind("s_hov", "hov", "onchange");
       bind("s_dim", "dim", "oninput", 1);
