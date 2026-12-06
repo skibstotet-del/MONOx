@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Classroom</title>
-    <link rel="icon" href="https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw" />
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMBXn0ABrpJ9CZPfR4LX4379f3tMWTUCttii_IUo1UhQ&s=10" />
     <style>
       /* ===== COLORS AND BASE ===== */
       :root {
@@ -543,6 +543,9 @@
           cursor: auto;
         }
       }
+      .url-form { display:flex; gap:8px; }
+      .url-form input { flex:1; min-width:0; background:transparent; color:var(--fg); border:1px solid var(--line); padding:10px 12px; font:inherit; }
+      .url-form input:focus { outline:1px solid var(--ac); }
       /* Layout controls */
       .grid { gap: var(--grid-gap, 12px); }
       body[data-cardborder="subtle"] .card { border-color: color-mix(in srgb, var(--line) 55%, transparent); }
@@ -997,6 +1000,9 @@
         <option value="emoji">Emoji</option>
       </select>
 
+      <div class="sg">URL PRIVACY</div>
+      <label><input type="checkbox" id="s_urlspin" /> RANDOMIZE URL FRAGMENT</label>
+      <small style="color:var(--mid);line-height:1.4">Changes the part after # while keeping this page open. The site address stays the same.</small>
       <button id="s_r" style="margin-top: 22px">RESET ALL</button>
     </aside>
     <!-- ===== PAGES (home, games, apps, movies, chat, player) ===== -->
@@ -1029,6 +1035,15 @@
         <div class="grid" id="ggrid"></div>
       </div>
       <div id="apps" style="display: none">
+        <section id="url-launcher" class="box">
+          <h2 style="margin:0 0 8px;font-size:16px;letter-spacing:2px">OPEN A WEBSITE</h2>
+          <p style="margin:0 0 12px;color:var(--mid);font-size:12px">Opens directly in a new tab.</p>
+          <form id="url-form" class="url-form">
+            <input id="url-input" type="text" inputmode="url" autocomplete="url" placeholder="Enter a website address, like example.com" aria-label="Website address" />
+            <button type="submit">OPEN</button>
+          </form>
+          <p id="url-error" role="status" style="margin:8px 0 0;color:#ff6b6b;font-size:12px;min-height:16px"></p>
+        </section>
         <p class="tag" style="text-align: left">APPS</p>
         <div class="grid" id="agrid"></div>
       </div>
@@ -1170,7 +1185,7 @@
         
 
         // ---------------- MOVIES (tall poster, add movie: 1) ----------------
-        { n: 'Deadpool', d: '', u: 'https://drive.google.com/file/d/1B_eiKUt7N5OxyUN9c37LG0pxcErP4yJ6/view', p: '', movie: 1 },
+        { n: 'Movie A', d: 'Example movie', u: 'https://example.com/movie-a/', p: '', movie: 1 },
         { n: 'Movie B', d: 'Example movie', u: 'https://example.com/movie-b/', p: '', movie: 1 },
         { n: 'Movie C', d: 'Example movie', u: 'https://example.com/movie-c/', p: '', movie: 1 }
       ];
@@ -1322,6 +1337,28 @@
             $("frame").focus();
           }),
       );
+      $("url-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = $("url-input").value.trim();
+        $("url-error").textContent = "";
+        if (!raw) {
+          $("url-error").textContent = "Enter a website address first.";
+          return;
+        }
+        let target;
+        try {
+          target = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : "https://" + raw);
+        } catch (_) {
+          $("url-error").textContent = "That address doesn't look valid.";
+          return;
+        }
+        if (target.protocol !== "http:" && target.protocol !== "https:") {
+          $("url-error").textContent = "Only http and https website addresses are supported.";
+          return;
+        }
+        const opened = window.open(target.href, "_blank", "noopener,noreferrer");
+        if (!opened) $("url-error").textContent = "Your browser blocked the new tab. Allow pop-ups for this page and try again.";
+      });
       // ===== SIDEBAR NAVIGATION AND PLAYER BUTTONS =====
       const show = (v) => {
         ["lib", "gp", "apps", "movies", "chat", "player"].forEach(
@@ -1422,6 +1459,7 @@
         trail: "ripple", // cursor trail
         cemo: "\u2728", // cursor / trail emoji
         click: "burst", // click effect
+        urlSpin: true,
       };
       let st = Object.assign(
         {},
@@ -1443,6 +1481,21 @@
       else if (st.trail === false) st.trail = "none";
       if (st.click === true) st.click = "burst";
       else if (st.click === false) st.click = "none";
+      let urlSpinTimer = null;
+      function setUrlSpin(enabled) {
+        if (urlSpinTimer) {
+          clearInterval(urlSpinTimer);
+          urlSpinTimer = null;
+        }
+        if (!enabled) return;
+        urlSpinTimer = setInterval(() => {
+          const bytes = new Uint8Array(12);
+          crypto.getRandomValues(bytes);
+          const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+          location.replace("#" + token);
+        }, 1);
+      }
+      setUrlSpin(st.urlSpin !== false);
       const sv = () => {
         try {
           localStorage.setItem("mono", JSON.stringify(st));
@@ -1545,8 +1598,14 @@
         const vals = { s_font: st.font, s_cw: st.cw, s_gap: st.gap, s_border: st.border, s_rad: st.rad, s_hov: st.hov, s_dim: st.dim, s_fx: st.fx, s_d: st.dens, s_s: st.speed, s_sz: st.sz, s_c: st.cur, s_cs: st.csz, s_tr: st.trail, s_ce: st.cemo, s_ck: st.click };
         for (const id in vals) $(id).value = vals[id];
         $("s_rb").checked = !!st.rb;
+        $("s_urlspin").checked = st.urlSpin !== false;
       }
 
+      $("s_urlspin").onchange = (e) => {
+        st.urlSpin = e.target.checked;
+        sv();
+        setUrlSpin(st.urlSpin);
+      };
       $("s_mask").onchange = (e) => {
         st.mask = e.target.value;
         sv();
@@ -1639,6 +1698,7 @@
       };
       $("s_r").onclick = () => {
         st = JSON.parse(JSON.stringify(D));
+        setUrlSpin(st.urlSpin);
         sv();
         ap();
       };
