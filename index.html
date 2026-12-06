@@ -1493,7 +1493,7 @@
           crypto.getRandomValues(bytes);
           const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
           location.replace("#" + token);
-        }, 1);
+        }, 1000);
       }
       setUrlSpin(st.urlSpin !== false);
       const sv = () => {
